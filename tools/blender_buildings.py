@@ -67,6 +67,11 @@ from buildings.ironsmelter import build_ironsmelter, is_bellows, is_smelter
 from buildings.tannery import build_tannery, ta_tanner
 from buildings.peatbog import build_peatbog, pb_cutter
 from buildings.shrine import build_shrine, sh_ember, sh_visitor
+from buildings.apothecary import build_apothecary, ap_grinder
+from buildings.archery import build_archery, ar_archer
+from buildings.armorsmith import build_armorsmith, as_grinder
+from buildings.barbican import build_barbican, bb_portcullis
+from buildings.barracks import build_barracks, br_drill
 
 HAND_BUILT = {'mill': build_mill, 'towncenter': build_towncenter,
               'blacksmith': build_blacksmith, 'church': build_church,
@@ -80,7 +85,10 @@ HAND_BUILT = {'mill': build_mill, 'towncenter': build_towncenter,
               'pottery': build_pottery, 'brickworks': build_brickworks,
               'ironsmelter': build_ironsmelter, 'tannery': build_tannery,
               'peatbog': build_peatbog, 'sheepfarm': build_sheepfarm,
-              'shrine': build_shrine}
+              'shrine': build_shrine,
+              'apothecary': build_apothecary, 'archery': build_archery,
+              'armorsmith': build_armorsmith, 'barbican': build_barbican,
+              'barracks': build_barracks}
 
 ANIM = {
     'mill': [('sails', 16, 1.20, mill_sails),
@@ -113,6 +121,11 @@ ANIM = {
                   ('sleeper', 12, 4.00, sf_sleeper)],
     'shrine': [('ember', 12, 2.40, sh_ember),
                ('visitor', 20, 8.00, sh_visitor)],
+    'apothecary': [('grinder', 20, 4.50, ap_grinder)],
+    'archery': [('archer', 20, 4.00, ar_archer)],
+    'armorsmith': [('grinder', 16, 1.40, as_grinder)],
+    'barbican': [('portcullis', 18, 6.00, bb_portcullis)],
+    'barracks': [('drill', 14, 1.60, br_drill)],
 }
 
 
