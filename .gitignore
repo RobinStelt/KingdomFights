@@ -4,3 +4,4 @@ build/
 assets/buildings/
 tools/looks.json
 tools/render_log.txt
+__pycache__/

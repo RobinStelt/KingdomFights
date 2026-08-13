@@ -42,7 +42,8 @@ looks at the PNGs, iterates. None of that touches your context.
   is worrying, send the subagent a follow-up via `SendMessage` instead of
   redoing its work.
 - Give the subagent the full tool set it needs up front so it doesn't have to
-  ask: `Read, Edit, Write, Bash, WebSearch, WebFetch, Glob, Grep`.
+  ask: `Read, Edit, Write, Bash, WebSearch, WebFetch, Glob, Grep`, plus the
+  `mcp__blender__*` tools (see Section 2) for the modeling loop.
 
 ## 1. Research first
 
@@ -94,9 +95,41 @@ Give it the clutter that says what happens there: flour sacks and a cart at the
 mill, firewood at the bakery, drying racks at the fishing hut. Doors are real
 recesses with jambs, a lintel and a sill, on a face the camera can see.
 
-Since render time doesn't cost anything here, don't try to get the geometry
-right by reasoning about numbers alone — render, look, adjust, re-render. Two
-or three iterations per building is normal, not a sign something went wrong.
+Don't try to get the geometry right by reasoning about numbers alone — build,
+look, adjust, rebuild. Two or three iterations per building is normal, not a
+sign something went wrong.
+
+**Iterate live via Blender MCP, not by relaunching headless Blender each
+time.** The project's `.mcp.json` registers a `blender` MCP server
+(`uvx blender-mcp`) that talks to a running Blender GUI over `localhost:9876`.
+One-time human setup (already done once per machine): the `blender-mcp`
+add-on installed and enabled in Blender's preferences — it auto-starts its
+server on every Blender launch after that, no manual "Connect" click needed.
+
+Loop:
+
+1. Start Blender once, in the background, on the building you're working on:
+   `node tools/blender.js --gui tools/blender_show.py -- <key>` with
+   `run_in_background: true` (it's a GUI process — a foreground Bash call
+   would just hang). Leave it running for the whole building, not per
+   iteration.
+2. After each edit to the builder function in `tools/blender_buildings.py`,
+   use `mcp__blender__execute_blender_code` to clear the scene and rebuild
+   just that one function — re-running `blender_show.py`'s `build()` logic
+   for the key you're on is enough; you do not need to reload the whole
+   module from disk unless you changed something other Python already
+   imported holds a stale reference to.
+3. Use `mcp__blender__get_viewport_screenshot` to look at the result instead
+   of round-tripping a full headless render — this is the fast "render, look,
+   adjust" cycle from the paragraph above.
+4. `mcp__blender__get_object_info` gives you exact dimensions to check against
+   the known-unit rule (door ≈ 2 m, person ≈ 1.7 m) without eyeballing.
+
+This loop is for shaping geometry quickly. It does not replace Section 4's
+headless render — that's what actually produces the sprite sheet the game
+ships (correct camera, lighting, frame count, layer isolation), and is the
+only render that counts for the checklist. Close the Blender GUI process
+once you move to Section 4 or the next building.
 
 ## 3. Animate what moves
 
