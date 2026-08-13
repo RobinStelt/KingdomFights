@@ -1,0 +1,797 @@
+# ---------------------------------------------------------------------------
+# blender_beasts.py - the animals, and the horses the cavalry sits on.
+#
+#   blender --background --factory-startup --python tools/blender_beasts.py
+#
+# Same toolkit as the people: rings of ellipses lofted along a curve and shaded
+# smooth. A quadruped is that primitive four more times -- a barrel for the
+# body, a neck that swells where it leaves the chest, and legs that taper from
+# a heavy upper to a thin cannon bone above the hoof.
+#
+# The four species are not one shape in four colours. A sheep is a fleece with
+# a small dark head poking out and no wool below the knees; a boar carries its
+# mass over the shoulders and slopes away to the rump, with a bristle ridge and
+# tusks; a red deer is long-legged and light-bodied with a pale rump patch; a
+# horse is longer again, deeper through the chest, with a mane and a tail of
+# hair rather than a stub.
+#
+# The gait is a diagonal walk -- near fore with off hind -- because that is
+# what all four of them actually do, and at 24 px a wrong gait reads as a limp.
+# ---------------------------------------------------------------------------
+import json
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import blender_villager as v
+from blender_villager import tube, ball, patch, _key, render_sheet, KITS
+
+OUT_DIR = os.path.join(os.path.dirname(HERE), 'assets', 'units')
+
+UP = Vector((0.0, 0.0, 1.0))
+
+
+# ---------------------------------------------------------------------------
+# species
+# ---------------------------------------------------------------------------
+# len   nose to rump, m          wither  height at the shoulder, m
+# barrel (depth, width) at chest / belly / rump, as fractions of the height
+# Was ein Fell auf dem Sprite fuer eine Farbe hat, ist nicht die Farbe, die man
+# dem Material gibt. Die Szene steht unter einer Sonne (3.4) und einem blaugrauen
+# Himmel (0.55), und dieser Himmel hebt den Blaukanal deutlich staerker als den
+# roten -- am fertigen Sprite gemessen bleiben von der Albedo im Mittel nur noch
+# (0.60, 0.66, 0.74). Jede Fellfarbe kommt also blasser und entsaettigter heraus,
+# als sie eingetragen wurde: das Reh war deshalb sandfarben statt rotbraun.
+#
+# Darum stehen unten die *gewuenschten* Sprite-Toene, und look() rechnet sie in
+# die Albedo zurueck, die sie erzeugt. Wer hier eine Farbe aendert, sieht genau
+# diese Farbe im Spiel.
+LIT = (0.60, 0.66, 0.74)
+
+
+def look(rgb):
+    return tuple(min(1.0, (c ** 2.2) / g) for c, g in zip(rgb, LIT))
+
+
+SPECIES = {
+    # leg   Oberschenkel, sock Roehrbein: die Beine muessen sich vom Rumpf
+    #       absetzen, sonst verschwinden sie bei 24 px in der Flanke.
+    # belly helle oder verschattete Unterseite, als Patch auf den Rumpf gelegt
+    # hump  wieviel hoeher der Widerrist steht als die Kruppe
+    # stance wie hoch der Rumpf ueber dem Boden haengt (1.0 = Normalmass)
+    'sheep': dict(length=1.06, wither=0.80, barrel=(0.28, 0.24), neck=0.16,
+                  coat=(0.70, 0.67, 0.60), skin=(0.24, 0.21, 0.19),
+                  leg=(0.24, 0.21, 0.19), sock=(0.19, 0.17, 0.16),
+                  belly=(0.50, 0.47, 0.40), hump=0.02, stance=0.98,
+                  fleece=True, horn=None, tail='stub', ear='lop'),
+    # Das Wildschwein traegt seine Masse vorn: hoher Widerrist, abfallende
+    # Kruppe, kurze dicke Laeufe und ein tief haengender Rumpf. Dunkel, mit dem
+    # grauen Schild ueber dem Blatt -- gegen das Reh muss es sich allein ueber
+    # den Wert unterscheiden.
+    'boar':  dict(length=1.32, wither=0.86, barrel=(0.32, 0.23), neck=0.08,
+                  coat=(0.31, 0.27, 0.23), skin=(0.20, 0.17, 0.15),
+                  leg=(0.26, 0.23, 0.20), sock=(0.15, 0.13, 0.12),
+                  belly=(0.25, 0.22, 0.20), hump=0.15, stance=0.90,
+                  grizzle=(0.46, 0.42, 0.37), dorsal=(0.22, 0.19, 0.17),
+                  fleece=False, horn='tusk', tail='stub', ear='prick'),
+    # Rothirsch: langbeinig, leicht im Rumpf, warm rotbraun mit hellem Spiegel,
+    # heller Unterseite, dunkler Halsmahne und dunklen Laeufen.
+    'deer':  dict(length=1.66, wither=1.16, barrel=(0.20, 0.14), neck=0.34,
+                  coat=(0.42, 0.34, 0.26), skin=(0.24, 0.19, 0.14),
+                  leg=(0.38, 0.30, 0.23), sock=(0.23, 0.19, 0.15),
+                  belly=(0.66, 0.60, 0.49), hump=0.05, stance=1.0,
+                  ruff=(0.29, 0.24, 0.19), spiegel=(0.70, 0.65, 0.54),
+                  dorsal=(0.30, 0.24, 0.19),
+                  fleece=False, horn='antler', tail='stub', ear='prick'),
+    # Ein Hase ist kein verkleinertes Reh: der Hals verschwindet fast im Rumpf,
+    # der Koerper ist im Verhaeltnis zur Widerristhoehe doppelt so tief, und die
+    # Ohren sind das einzige, was bei 20 px ueberhaupt lesbar bleibt.
+    'hare':  dict(length=0.46, wither=0.26, barrel=(0.62, 0.46), neck=0.05,
+                  coat=(0.42, 0.34, 0.25), skin=(0.24, 0.19, 0.14),
+                  leg=(0.38, 0.31, 0.22), sock=(0.28, 0.23, 0.17),
+                  belly=(0.76, 0.72, 0.63), hump=0.0, stance=1.0,
+                  dorsal=(0.26, 0.21, 0.16), flash=(0.64, 0.61, 0.55),
+                  fleece=False, horn=None, tail='scut', ear='hare', paw=True),
+    # Ein Brauner: warmes Fell, aber schwarzes Abzeichen an Beinen, Maehne und
+    # Schweif. Das gibt dem Pferd unter dem Reiter ueberhaupt erst eine Kontur.
+    'horse': dict(length=2.08, wither=1.52, barrel=(0.24, 0.16), neck=0.30,
+                  coat=(0.36, 0.26, 0.18), skin=(0.20, 0.15, 0.11),
+                  leg=(0.30, 0.21, 0.14), sock=(0.14, 0.12, 0.11),
+                  belly=(0.46, 0.34, 0.23), hump=0.04, stance=1.0,
+                  fleece=False, horn=None, tail='hair', ear='prick'),
+}
+
+
+# Head down in the grass, up to look round, and the tail never quite still.
+#
+# `sway` walks the muzzle sideways across the sward and `ear2` is the off ear.
+# Both exist because a grazing animal that holds its head on one spot and waggles
+# both ears in step reads as a wind-up toy. The two ear curves deliberately have
+# different periods, so they drift in and out of phase and never repeat together
+# inside one turn of the loop -- that irregularity is the whole effect.
+GRAZE = {
+    'head': [(0.00, 0.92), (0.34, 0.96), (0.52, 0.20), (0.72, 0.10), (0.92, 0.70)],
+    'ear':  [(0.00, 0.0), (0.28, 0.35), (0.55, -0.10), (0.80, 0.25)],
+    'ear2': [(0.00, 0.22), (0.19, -0.16), (0.41, 0.30), (0.63, 0.02),
+             (0.86, -0.14)],
+    'sway': [(0.00, -0.34), (0.21, 0.30), (0.46, -0.22), (0.68, 0.34),
+             (0.88, -0.10)],
+    'tail': [(0.00, -0.30), (0.25, 0.30), (0.50, -0.25), (0.75, 0.28)],
+    'gait': [(0.0, 0.0)], 'body': [(0.00, 0.0), (0.5, 0.012), (0.99, 0.0)],
+}
+
+TROT = {
+    'head': [(0.0, 0.14)],
+    'ear':  [(0.00, 0.10), (0.50, -0.08), (0.99, 0.10)],
+    'ear2': [(0.00, -0.06), (0.34, 0.14), (0.71, -0.11), (0.99, -0.06)],
+    'arc':  [(0.00, 0.05), (0.25, -0.04), (0.50, 0.05), (0.75, -0.04)],
+    'tail': [(0.00, -0.22), (0.50, 0.22), (0.99, -0.20)],
+    'gait': [(0.00, 0.0), (0.99, 0.99)],
+    'move': [(0.0, 1.0)],
+    'body': [(0.00, 0.0), (0.25, 0.022), (0.50, 0.0), (0.75, 0.022)],
+}
+
+# Ein Pferd unter dem Reiter grast nicht. Die Kavallerie hat sich die Ruhepose
+# bisher bei den Wildtieren geliehen, was niemandem auffiel, solange der Kopf
+# beim "Grasen" ohnehin auf Brusthoehe stehen blieb. Seit die Nase den Boden
+# wirklich erreicht, sitzt der Ritter auf einem fressenden Pferd. Also steht das
+# Pferd hier: Kopf oben, Gewicht leicht verlagert, Ohren und Schweif in
+# Bewegung -- die Unruhe eines wartenden Tieres, nicht die eines weidenden.
+STAND = {
+    'head': [(0.00, 0.10), (0.27, 0.01), (0.54, 0.17), (0.81, 0.04)],
+    'ear':  [(0.00, 0.05), (0.22, 0.38), (0.48, -0.12), (0.74, 0.22)],
+    'ear2': [(0.00, 0.26), (0.31, -0.18), (0.58, 0.30), (0.83, -0.06)],
+    'sway': [(0.00, -0.13), (0.33, 0.15), (0.64, -0.11), (0.87, 0.12)],
+    'arc':  [(0.00, 0.02), (0.50, -0.03), (0.99, 0.02)],
+    'tail': [(0.00, -0.28), (0.26, 0.30), (0.52, -0.24), (0.78, 0.26)],
+    'gait': [(0.0, 0.0)],
+    'body': [(0.00, 0.0), (0.50, 0.010), (0.99, 0.0)],
+}
+
+REAR = {                       # the moment a warhorse is checked and strikes
+    'head': [(0.00, 0.12), (0.40, -0.22), (0.60, -0.26), (0.86, 0.10)],
+    'ear':  [(0.0, -0.12)],
+    'ear2': [(0.00, -0.05), (0.44, -0.22), (0.86, -0.05)],
+    'arc':  [(0.00, 0.0), (0.40, 0.22), (0.60, 0.24), (0.86, 0.0)],
+    'tail': [(0.00, 0.10), (0.50, -0.20), (0.99, 0.08)],
+    'gait': [(0.00, 0.0), (0.99, 0.60)],
+    'move': [(0.0, 1.0)],
+    'body': [(0.00, 0.0), (0.40, 0.10), (0.60, 0.12), (0.86, 0.0)],
+    'rear': [(0.00, 0.0), (0.40, 0.34), (0.60, 0.38), (0.86, 0.0)],
+}
+
+# Shot and down. Legs out stiff, neck slack, and the whole animal rolled onto
+# its flank -- a hunted deer should not go on cropping grass.
+DEAD = {'head': [(0.0, 0.55)], 'ear': [(0.0, -0.6)], 'tail': [(0.0, 0.1)],
+        'gait': [(0.0, 0.12)], 'body': [(0.0, 0.0)], 'dead': [(0.0, 1.0)]}
+
+# Der Sprunggalopp des Hasen. Kein Gang, sondern ein Satz: die Vorderlaeufe
+# fassen zusammen auf, die Hinterlaeufe schwingen als Paar weit an ihnen vorbei
+# und stossen ab, dazwischen ist das Tier in der Luft. `hop` hebt das ganze
+# Tier, `bound` schaltet die Beinpaarung von diagonal auf vorn/hinten.
+HOP = {
+    'head': [(0.00, 0.30), (0.22, 0.06), (0.55, 0.08), (0.80, 0.22), (0.99, 0.32)],
+    'ear':  [(0.00, 0.12), (0.30, -0.30), (0.62, -0.10), (0.99, 0.12)],
+    'tail': [(0.00, -0.10), (0.40, 0.26), (0.70, 0.10), (0.99, -0.10)],
+    'gait': [(0.00, 0.0), (0.99, 0.99)],
+    'move': [(0.0, 1.0)],
+    'body': [(0.00, -0.07), (0.18, -0.12), (0.42, 0.07), (0.62, 0.05),
+             (0.82, -0.10), (0.99, -0.07)],
+    'hop':  [(0.00, 0.0), (0.16, 0.02), (0.38, 0.42), (0.56, 0.46),
+             (0.78, 0.07), (0.99, 0.0)],
+    'bound': [(0.0, 1.0)],
+}
+
+BEAST_DEFAULTS = {'head': 0.2, 'ear': 0.0, 'ear2': None, 'tail': 0.0,
+                  'gait': 0.0, 'body': 0.0, 'rear': 0.0, 'dead': 0.0,
+                  'hop': 0.0, 'bound': 0.0, 'sway': 0.0, 'arc': 0.0,
+                  'move': 0.0}
+
+
+def beast_pose(table):
+    def pose(t):
+        p = dict(BEAST_DEFAULTS)
+        for k, val in table.items():
+            p[k] = _key(t, val)
+        # A table that never mentions the off ear gets a pair that move
+        # together, which is what a dead animal and a bounding hare want.
+        if p['ear2'] is None:
+            p['ear2'] = p['ear']
+        return p
+    return pose
+
+
+def _beast_mats(sp, name):
+    """Every colour here is the tone the sprite should show -- see look()."""
+    def C(key):
+        return look(sp.get(key) or sp['skin'])
+
+    m = {}
+    m['coat'] = v.bb.tex_mat('bs_coat_%s' % name, 'fur', C('coat'))
+    m['fleece'] = v.bb.tex_mat('bs_fleece_%s' % name, 'fleece', C('coat'))
+    m['skin'] = v.bb.mat('bs_skin_%s' % name, C('skin'), 0.9)
+    m['leg'] = v.bb.tex_mat('bs_leg_%s' % name, 'fur', C('leg'))
+    m['sock'] = v.bb.mat('bs_sock_%s' % name, C('sock'), 0.9)
+    m['belly'] = v.bb.tex_mat('bs_belly_%s' % name, 'fleece' if sp['fleece'] else 'fur',
+                              C('belly'))
+    m['dark'] = v.bb.mat('bs_dark_%s' % name, look((0.09, 0.08, 0.07)), 0.9)
+    # Geweih und Hauer waren fast weiss und stachen als hellster Punkt des
+    # Sprites hervor. Knochen im Freien ist matt und erdig; nur die polierte
+    # Spitze darf blitzen -- beim Hauer ist genau das der Sinn der Sache.
+    m['horn'] = v.bb.mat('bs_horn_%s' % name, look((0.46, 0.40, 0.30)), 0.75)
+    m['horntip'] = v.bb.mat('bs_horntip_%s' % name, look((0.72, 0.68, 0.58)), 0.5)
+    m['ivory'] = v.bb.mat('bs_ivory_%s' % name, look((0.88, 0.86, 0.78)), 0.45)
+    m['hoof'] = v.bb.mat('bs_hoof_%s' % name, look((0.15, 0.13, 0.12)), 0.5)
+    m['hair'] = v.bb.tex_mat('bs_hair_%s' % name, 'thatch', C('sock'))
+    m['leather'] = v.bb.mat('bs_leather_%s' % name, look((0.34, 0.23, 0.15)), 0.85)
+    # Die Schabracke unter dem Sattel und das Eisen an Steigbuegel und Gebiss.
+    # Beide muessen sich vom Leder absetzen, sonst ist das ganze Geschirr eine
+    # einzige braune Flaeche auf einem braunen Pferd.
+    m['blanket'] = v.bb.tex_mat('bs_blanket_%s' % name, 'thatch',
+                                look((0.36, 0.20, 0.18)))
+    m['iron'] = v.bb.mat('bs_iron_%s' % name, look((0.52, 0.53, 0.56)), 0.35)
+    m['tack'] = v.bb.mat('bs_tack_%s' % name, look((0.24, 0.16, 0.11)), 0.8)
+    m['scut'] = v.bb.tex_mat('bs_scut_%s' % name, 'fleece',
+                             look(sp.get('flash') or (0.82, 0.79, 0.72)))
+    for extra in ('grizzle', 'ruff', 'spiegel', 'dorsal'):
+        if sp.get(extra):
+            m[extra] = v.bb.tex_mat('bs_%s_%s' % (extra, name), 'fur', C(extra))
+    return m
+
+
+def build_beast(name, pose, fw, saddle=False):
+    """One animal, standing at the origin, nose pointing along `fw`."""
+    before = set(bpy.data.objects)
+    seat = _build_beast(name, pose, fw, saddle)
+    if pose.get('dead', 0.0) > 0.5:
+        # Everything is built in world coordinates with an identity object
+        # transform, so rolling the carcass is one matrix on each part: turn it
+        # about its own line of travel, then drop it until it rests on the
+        # ground rather than hanging in the air where its legs used to be.
+        made = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
+        rot = Matrix.Rotation(math.radians(84), 4, fw)
+        low = 1e9
+        for o in made:
+            o.matrix_world = rot @ o.matrix_world
+            for c in o.bound_box:
+                low = min(low, (o.matrix_world @ Vector(c)).z)
+        for o in made:
+            o.location = (o.location.x, o.location.y, o.location.z - low)
+    return seat
+
+
+def _build_beast(name, pose, fw, saddle=False):
+    sp = SPECIES[name]
+    M = _beast_mats(sp, name)
+    lat = Vector((-fw.y, fw.x, 0.0))
+    L, H = sp['length'], sp['wither']
+    rise = H * pose['hop']                          # Flugphase: alles hebt ab
+    body_z = H * (0.72 * sp.get('stance', 1.0) + pose['body']) + H * pose['rear'] * 0.30 + rise
+    lift = fw * (-H * pose['rear'] * 0.42)          # the body swings back as it rears
+
+    def P(f, z, s=0.0):
+        return fw * (f + lift.dot(fw)) + UP * z + lat * s
+
+    d, w = sp['barrel'][0] * H, sp['barrel'][1] * H
+    hu = H * sp.get('hump', 0.0)
+    rump = P(-L * 0.34, body_z - hu * 0.45 + H * pose['rear'] * 0.10)
+    chest = P(L * 0.24, body_z + hu * 0.55 + H * pose['rear'] * 0.30)
+    mid0 = P(-L * 0.10, body_z - H * 0.02 - hu * 0.20)
+    mid1 = P(L * 0.06, body_z + hu * 0.22)
+    barrel = [rump - fw * L * 0.05, rump, mid0, mid1, chest, chest + fw * L * 0.04]
+    # Wo die groesste Tiefe sitzt, entscheidet der Buckel: beim Wildschwein am
+    # Widerrist, bei allen anderen in der Mitte des Rumpfes.
+    g = sp.get('hump', 0.0) * 2.2
+    rad = [(w * 0.60, d * 0.64),
+           (w * 0.94, d * (0.96 - g * 0.24)),
+           (w * 1.00, d * (1.02 - g * 0.12)),
+           (w * (0.98 + g * 0.05), d * (1.00 + g * 0.16)),
+           (w * (0.92 + g * 0.12), d * (0.94 + g * 0.34)),
+           (w * (0.64 + g * 0.08), d * (0.66 + g * 0.12))]
+    tube('barrel', barrel, rad, M['fleece'] if sp['fleece'] else M['coat'], lat)
+    if sp.get('belly'):
+        # Die Unterseite ist bei jedem dieser Tiere anders getoent als die
+        # Flanke -- hell beim Reh und beim Hasen, schmutzig beim Schaf. Ohne
+        # diesen Wechsel steht der Rumpf als eine einzige Flaeche ueber den
+        # Beinen und das Tier liest sich als Brett.
+        patch('belly', barrel[1:5], [(r[0] * 0.98, r[1] * 0.98) for r in rad[1:5]],
+              M['belly'], lat, -math.pi / 2 - 0.60, -math.pi / 2 + 0.60,
+              lift=min(0.008, w * 0.05))
+    if 'dorsal' in M:
+        patch('dorsal', barrel[1:5], [(r[0] * 0.99, r[1] * 0.99) for r in rad[1:5]],
+              M['dorsal'], lat, math.pi / 2 - 0.78, math.pi / 2 + 0.78,
+              lift=min(0.007, w * 0.05))
+    if name == 'boar':                              # a bristle ridge along the spine
+        tube('ridge', [rump + UP * d * 0.9, mid1 + UP * d * 1.10,
+                       chest + UP * d * 1.02],
+             [(0.012, 0.030), (0.016, 0.058), (0.014, 0.044)], M['dark'], lat, seg=8)
+    if name == 'deer':                              # the pale rump patch
+        tube('rumppatch', [rump - fw * L * 0.050, rump - fw * L * 0.022],
+             [(w * 0.62, d * 0.66), (w * 0.84, d * 0.88)], M['spiegel'], lat,
+             round0=False, round1=False)
+
+    # --- neck and head ------------------------------------------------------
+    hd = pose['head']                               # 0 = up, 1 = nose in the grass
+    reach = sp['neck']
+    snout = L * (0.26 if name == 'boar' else 0.20)
+    # Das Genick bekommt zwei Ziele statt einer Abwaertsrechnung. Die alte
+    # Formel zog es um einen festen Bruchteil der Widerristhoehe nach unten;
+    # bei einem kurzen Hals stimmte das, aber ein Pferd mit reach 0.30 blieb mit
+    # dem Maul auf Brusthoehe stehen und graste in der Luft. Das untere Ziel
+    # liegt jetzt so tief und so weit vorn, dass der Kopf, der von dort
+    # senkrecht herunterhaengt, den Boden auch wirklich erreicht -- und zwar
+    # bei jeder Art, weil die Kopflaenge in der Zielhoehe steckt.
+    poll_up = P(L * (0.24 + reach * 0.60),
+                body_z + hu * 0.55 + H * (0.30 + reach * 0.90)
+                + H * pose['rear'] * 0.34)
+    poll_dn = P(L * (0.24 + reach * 1.05), H * 0.055 + snout * 0.94)
+    # Ein Hals ist keine Stange. Beim Grasen woelbt er sich ueber den Kamm nach
+    # unten und der Kopf wandert seitlich ueber die Flaeche -- sonst frisst das
+    # Tier fuenf Sekunden lang denselben Halm. Beides skaliert mit sp['neck'],
+    # also biegt sich das Pferd stark und das Wildschwein praktisch gar nicht.
+    # Nach oben wird nicht beliebig extrapoliert. REAR faehrt hd auf -0.26,
+    # und ungebremst schoss das Genick dabei einen halben Meter ueber die
+    # normale Kopfhaltung hinaus -- das Pferd bekam einen Giraffenhals.
+    poll = (poll_up.lerp(poll_dn, max(hd, -0.10))
+            + lat * (H * reach * pose['sway'] * 0.9))
+    ndir = (fw * (1.00 - 0.80 * hd) - UP * (0.26 + 1.60 * hd)).normalized()
+    nose = poll + ndir * snout
+    crest = (chest.lerp(poll, 0.45)
+             + UP * (H * reach * (0.20 + 0.30 * hd + pose['arc']))
+             + lat * (H * reach * pose['sway'] * 0.30))
+    neck = [chest, crest, poll]
+    nr = (w * 0.46, d * 0.56)
+    tube('neck', neck, [(nr[0] * 1.15, nr[1] * 1.25), (nr[0] * 0.90, nr[1] * 0.98),
+                        (nr[0] * 0.66, nr[1] * 0.70)], M['coat'], lat, round0=False)
+    if 'ruff' in M:
+        # Der Hirsch traegt im Herbst eine dunkle Mahne am Hals. Sie trennt den
+        # hellen Rumpf vom Kopf, der sonst als Fortsatz der Flanke liest.
+        tube('ruff', [chest + fw * L * 0.02, chest.lerp(poll, 0.42)],
+             [(nr[0] * 1.20, nr[1] * 1.32), (nr[0] * 1.00, nr[1] * 1.08)],
+             M['ruff'], lat, round0=False, round1=False)
+    head_m = M['skin'] if sp['fleece'] else M['coat']
+    if name == 'boar':                              # ein langer, flacher Keil
+        hr = [(w * 0.48, d * 0.54), (w * 0.30, d * 0.34), (w * 0.15, d * 0.17)]
+    elif name == 'hare':                            # kurz und rund, Wangen breit
+        hr = [(w * 0.44, d * 0.50), (w * 0.40, d * 0.44), (w * 0.26, d * 0.28)]
+    else:
+        hr = [(w * 0.40, d * 0.46), (w * 0.34, d * 0.40), (w * 0.24, d * 0.26)]
+    tube('head', [poll, poll.lerp(nose, 0.45), nose], hr, head_m, lat, round0=False)
+    if name == 'boar':
+        # Der Ruessel ist eine helle, flache Scheibe, kein Knopf -- daran
+        # erkennt man das Tier von der Seite.
+        ball('rhinarium', nose + fw * 0.010, w * 0.17, d * 0.20, d * 0.19,
+             M['grizzle'], fw, lat)
+    else:
+        ball('muzzle', nose, w * 0.22, d * 0.24, d * 0.22, M['dark'], fw, lat)
+    eye_r = 0.026 if name == 'hare' else 0.019
+    for s_ in (1, -1):
+        # Die beiden Ohren haengen an getrennten Kanaelen. Ein Tier, dessen
+        # Loeffel im Gleichschritt wackeln, sieht aufgezogen aus; ein Pferd
+        # dreht das eine nach vorn und das andere nach hinten, staendig.
+        flick = pose['ear'] if s_ > 0 else pose['ear2']
+        ball('eye', poll + fw * L * 0.055 + lat * (w * 0.36 * s_) + UP * d * 0.12,
+             eye_r, eye_r, eye_r, M['dark'], fw, lat)
+        e0 = poll + lat * (w * 0.36 * s_) + UP * d * 0.30
+        if sp['ear'] == 'hare':
+            # Lang, aufrecht, leicht nach aussen gestellt und mit schwarzer
+            # Spitze -- die Silhouette, an der man das Tier erkennt.
+            tip = (e0 + lat * (w * 0.26 * s_)
+                   + UP * (H * 0.78 + flick * 0.06)
+                   - fw * (H * 0.04 + flick * 0.04))
+            tube('ear', [e0, e0.lerp(tip, 0.50), tip],
+                 [(0.010, 0.030), (0.013, 0.052), (0.007, 0.036)],
+                 head_m, fw, seg=8)
+            ball('eartip', tip, 0.008, 0.034, 0.024, M['dark'], fw, lat)
+        elif sp['ear'] == 'lop':
+            tube('ear', [e0, e0 + lat * (w * 0.26 * s_ + flick * 0.05 * s_)
+                         - UP * (d * 0.26 - flick * 0.03)],
+                 [(0.018, 0.032), (0.009, 0.018)], head_m, fw, seg=7)
+        else:
+            tilt = flick * 0.30
+            big = {'boar': 1.35, 'horse': 1.20}.get(name, 1.0)
+            tube('ear', [e0, e0 + lat * (w * 0.14 * s_ + tilt * 0.10 * s_)
+                         + UP * (d * 0.42 * big + tilt) - fw * tilt * 0.5],
+                 [(0.020 * big, 0.028 * big), (0.006, 0.010)], head_m, fw, seg=7)
+
+    if sp['horn'] == 'tusk':
+        # Die Hauer sassen als drei Pixel unter der Schnauze und verschwanden.
+        # Sie kommen aus dem Unterkiefer, biegen nach aussen und oben und sind
+        # das hellste am ganzen Tier -- so liest ein Keiler auch bei 26 px.
+        for s_ in (1, -1):
+            t0 = nose - fw * snout * 0.22 + lat * (w * 0.26 * s_) - UP * d * 0.14
+            tube('tusk', [t0, t0 + fw * 0.055 + UP * 0.055 + lat * (0.028 * s_),
+                          t0 + fw * 0.030 + UP * 0.125 + lat * (0.030 * s_)],
+                 [0.016, 0.012, 0.005], M['ivory'], lat, seg=7)
+    elif sp['horn'] == 'antler':
+        for s_ in (1, -1):
+            base = poll + lat * (w * 0.26 * s_) + UP * d * 0.34
+            beam = [base, base + UP * 0.18 - fw * 0.07 + lat * (0.07 * s_),
+                    base + UP * 0.34 - fw * 0.17 + lat * (0.14 * s_),
+                    base + UP * 0.46 - fw * 0.14 + lat * (0.17 * s_)]
+            tube('beam', beam, [0.021, 0.015, 0.010, 0.006], M['horn'], lat, seg=7)
+            ball('beamtip', beam[-1], 0.012, 0.012, 0.012, M['horntip'], fw, lat)
+            # Augspross, Eissprosse, Mittelspross: nach vorn, nicht zur Seite,
+            # sonst steht das Geweih in der Seitenansicht als Gabel quer.
+            for up_, out, ln in ((0.06, 0.02, 0.14), (0.20, 0.06, 0.16),
+                                 (0.33, 0.11, 0.13)):
+                b = base + UP * up_ + lat * (out * s_) - fw * (up_ * 0.35)
+                t = b + fw * ln + UP * (ln * 0.72) + lat * (0.03 * s_)
+                tube('tine', [b, b.lerp(t, 0.55), t],
+                     [0.012, 0.008, 0.004], M['horn'], lat, seg=6)
+                ball('tinetip', t, 0.009, 0.009, 0.009, M['horntip'], fw, lat)
+
+    # --- legs: the diagonal walk --------------------------------------------
+    leg_top = body_z - d * 0.55
+    stride = L * 0.20
+    for i, (fo, s) in enumerate(((L * 0.20, 1), (L * 0.20, -1),
+                                 (-L * 0.26, 1), (-L * 0.26, -1))):
+        front = i < 2
+        if pose['bound'] > 0.5:
+            # Im Satz laufen die Paare zusammen, nicht ueber Kreuz, und die
+            # Hinterlaeufe holen deutlich weiter aus als die Vorderlaeufe.
+            ph = pose['gait'] + (0.0 if front else 0.30)
+            # Der Bias schiebt den Ausschlag nach vorn: die Hinterlaeufe holen
+            # unter dem Koerper aus und stossen nach hinten ab, statt bloss zu
+            # pendeln.
+            sw = (math.sin(ph * 2 * math.pi) + (0.0 if front else 0.45))                 * stride * (1.0 if front else 1.35)
+        else:
+            # near fore travels with off hind: phases 0, .5, .5, 0
+            ph = pose['gait'] + (0.0 if i in (0, 3) else 0.5)
+            sw = math.sin(ph * 2 * math.pi) * stride
+        # Wie hoch der Huf in der Haengephase steht. `move` ist null, solange
+        # das Tier steht -- ohne das hing ein grasendes Pferd dauerhaft auf zwei
+        # Beinen, weil die Hubkurve bei gait 0 gerade ihr Maximum hat.
+        swing = max(0.0, math.sin(ph * 2 * math.pi + math.pi * 0.5)) * pose['move']
+        up_ = swing * H * (0.105 if front else 0.090)
+        fold = swing * swing
+        if pose['rear'] > 0.01 and front:           # forelegs tucked up
+            sw += H * pose['rear'] * 0.30
+            up_ += H * pose['rear'] * 0.70
+            fold = min(1.0, fold + pose['rear'] * 1.6)
+        hip = P(fo, leg_top, s * w * 0.72)
+        hoofp = P(fo + sw, up_ + H * 0.03 + rise * (0.95 if front else 1.20),
+                  s * w * 0.80)
+        # Das Gelenk sitzt auf der Linie Huefte-Huf und wird von dort nach
+        # hinten geschoben -- vorn die Vorderfusswurzel, hinten das
+        # Sprunggelenk. Nach hinten ist nicht verhandelbar: ein Gelenk, das mit
+        # dem Schritt nach vorn wandert, laesst das Bein gebrochen aussehen.
+        # In der Haengephase beugt es sich zusaetzlich, und *das* ist es, was
+        # den Gang sichtbar macht -- ohne die Beugung schiebt das Tier vier
+        # Stelzen vor und zurueck.
+        drop = 0.46 if front else 0.54
+        bend = L * ((0.032 + 0.165 * fold) if front else (0.100 + 0.075 * fold))
+        knee = hip.lerp(hoofp, drop) - fw * bend
+        r0 = H * 0.075 if front else H * 0.085
+        if name == 'boar':
+            r0 *= 1.08                              # kurz und saeulenhaft
+        # Oberschenkel im Fell des Rumpfes, Roehrbein deutlich dunkler: Reh und
+        # Pferd tragen dort schwarze Abzeichen, das Schaf nackte Haut unter der
+        # Wolle. Der Wertsprung ist es, der die Beine ueberhaupt sichtbar macht.
+        tube('upperleg', [hip, hip.lerp(knee, 0.5), knee],
+             [(r0, r0), (r0 * 0.80, r0 * 0.80), (r0 * 0.48, r0 * 0.48)],
+             M['leg'], lat, round0=False)
+        tube('cannon', [knee, knee.lerp(hoofp, 0.6), hoofp],
+             [(r0 * 0.44, r0 * 0.44), (r0 * 0.34, r0 * 0.34), (r0 * 0.30, r0 * 0.30)],
+             M['sock'], lat, round0=False)
+        if sp.get('paw'):
+            # Vorn eine kurze, geschlossene Pfote, die nach vorn zeigt und
+            # sichtbar auf dem Boden aufsteht -- die Kugel davor las sich als
+            # Stummel. Hinten der lange, flache Hinterfuss: nach den Ohren das
+            # zweite Merkmal, an dem man einen Hasen erkennt.
+            toe = L * (0.09 if front else 0.24)
+            heel = hoofp - fw * (toe * (0.30 if front else 0.75))
+            tip = hoofp + fw * (toe * (0.70 if front else 0.25))
+            tube('paw', [heel, heel.lerp(tip, 0.55), tip],
+                 [(r0 * 0.40, r0 * 0.38), (r0 * 0.52, r0 * 0.42),
+                  (r0 * 0.38, r0 * 0.30)], M['coat'], lat, seg=8)
+            ball('toes', tip, r0 * 0.36, r0 * 0.30, r0 * 0.28, M['sock'], fw, lat)
+            if not front:
+                ball('thigh', hip - fw * L * 0.05 + UP * H * 0.02 + lat * (s * w * 0.30),
+                     L * 0.16, w * 0.52, H * 0.20, M['coat'], fw, lat)
+        else:
+            tube('hoof', [hoofp + UP * H * 0.030, hoofp - UP * H * 0.012],
+                 [(r0 * 0.36, r0 * 0.36), (r0 * 0.34, r0 * 0.34)], M['hoof'], lat, seg=8)
+
+    # --- tail ---------------------------------------------------------------
+    t0 = rump - fw * L * 0.04 + UP * d * 0.75
+    fl = pose['tail']
+    if sp['tail'] == 'hair':
+        tube('dock', [t0, t0 - fw * 0.10 - UP * 0.10 + lat * fl * 0.06],
+             [(0.030, 0.030), (0.022, 0.022)], M['coat'], lat, seg=8)
+        # Ein Pferdeschweif reicht bis unters Sprunggelenk, nicht bis zur
+        # Kruppe. Kurz gehalten sah er aus wie ein abgeschnittener Stummel.
+        tube('tailhair', [t0 - fw * 0.08 - UP * 0.05,
+                          t0 - fw * 0.15 - UP * 0.34 + lat * fl * 0.10,
+                          t0 - fw * 0.19 - UP * 0.68 + lat * fl * 0.17,
+                          t0 - fw * 0.20 - UP * 1.02 + lat * fl * 0.23],
+             [(0.042, 0.042), (0.054, 0.054), (0.046, 0.046), (0.020, 0.020)],
+             M['hair'], lat, seg=9)
+        # --- mane -----------------------------------------------------------
+        # Eine einzelne Wurst auf dem Kamm las sich als Kiel. Eine Maehne ist
+        # Haar, das ueber eine Seite des Halses faellt: drei Straehnen leicht
+        # versetzt, unterschiedlich lang, und sie schwingen dorthin, wohin der
+        # Hals sich biegt. Dazu der Schopf zwischen den Ohren, der ein Pferd
+        # von einem Esel und von einem Rind unterscheidet.
+        # Bei 22 px auf den Meter ist eine massstaeblich duenne Straehne
+        # nicht vorhanden. Die Maehne ist deshalb bewusst zu dick: drei
+        # Straehnen, die ueber *eine* Seite des Halses fallen, wie es echtes
+        # Maehnenhaar tut, statt als Kiel auf dem Kamm zu stehen.
+        for off, drop, thick in ((-0.30, 0.44, 0.070),
+                                 (0.35, 0.60, 0.082),
+                                 (0.95, 0.46, 0.064)):
+            fall = lat * (nr[0] * off + H * pose['sway'] * 0.06)
+            tube('mane', [chest + UP * d * 0.92 + fall * 0.5,
+                          crest + UP * nr[1] * 1.00 + fall,
+                          poll + UP * d * 0.42 + fall * 0.8],
+                 [(0.026, thick * 0.62), (0.030, thick), (0.022, thick * drop)],
+                 M['hair'], lat, seg=7)
+        fore = poll + fw * L * 0.025 + UP * d * 0.44
+        tube('forelock', [fore, fore + fw * L * 0.050 - UP * d * 0.22],
+             [(0.042, 0.034), (0.030, 0.020)], M['hair'], lat, seg=7)
+    elif sp['tail'] == 'scut':
+        ball('scut', t0 - fw * 0.025 - UP * 0.025 + lat * fl * 0.02,
+             0.024, 0.024, 0.021, M['scut'], fw, lat)
+    else:
+        tube('tail', [t0, t0 - fw * 0.08 - UP * 0.10 + lat * fl * 0.07],
+             [(0.026, 0.026), (0.012, 0.012)], M['coat'], lat, seg=7)
+
+    if saddle:
+        seat = _tack(M, pose, fw, lat, P, L, H, w, d, body_z, chest, poll, nose,
+                     crest, hu)
+        return seat
+    return None
+
+
+def _loop(name, centre, u, v, ru, rv, thick, material, hint, n=16):
+    """A closed strap lying in the plane of `u` and `v` -- girth, bit, stirrup.
+
+    A band round a barrel cannot be a straight tube, and a torus primitive is
+    not in the toolkit, so it is the same lofted tube as everything else, walked
+    once round the circle and a little past itself so the seam closes.
+    """
+    pts = []
+    for i in range(n + 2):
+        a = 2 * math.pi * i / n
+        pts.append(centre + u * (math.cos(a) * ru) + v * (math.sin(a) * rv))
+    tube(name, pts, [thick] * len(pts), material, hint, seg=6,
+         round0=False, round1=False)
+
+
+def _tack(M, pose, fw, lat, P, L, H, w, d, body_z, chest, poll, nose, crest, hu):
+    """Saddle, girth, breast collar, stirrups and bridle.
+
+    The old rig was a leather loaf, two flaps and one strap round the nose, and
+    at 44 px it read as a blanket. Real tack is a small number of straight lines
+    in very specific places, and it is those lines -- the girth behind the
+    elbow, the breast collar across the point of the shoulder, the stirrup
+    hanging plumb -- that say "harnessed" rather than "draped".
+    """
+    rear = pose['rear']
+    # Ein Sattel liegt auf der Ruecklinie. Die alte Sitzhoehe lag bei 0.62 der
+    # Rumpftiefe -- also *im* Pferd, weshalb Sattel, Schabracke und der Ansatz
+    # des Brustblatts allesamt unsichtbar im Fleisch steckten und der Reiter
+    # bis zu den Knien darin versank. `axis` ist die Rumpfachse unter dem
+    # Sattel, `back` die Haut darueber, und darauf wird gebaut.
+    axis = P(-L * 0.02, body_z + H * rear * 0.28)
+    top = d * 1.00
+    back = axis + UP * top
+    seat = back + UP * 0.055
+    pad = M['leather']
+
+    # --- saddle: pad, pommel and cantle -------------------------------------
+    # Die Schabracke liegt auf dem Ruecken, sie steckt nicht darin: ein
+    # Patch auf der Rundung, nicht ein zweiter Rumpf.
+    pts = [axis - fw * L * 0.125, axis, axis + fw * L * 0.130]
+    prad = [(w * 1.00, top * 1.00), (w * 1.03, top * 1.02), (w * 0.97, top * 0.98)]
+    for sgn in (1, -1):
+        patch('saddlepad', pts, prad, M['blanket'], lat,
+              sgn * 0.10, sgn * 1.50, lift=0.013, seg=6)
+    tube('saddle', [back - fw * 0.19 + UP * 0.010, back + UP * 0.026,
+                    back + fw * 0.20 + UP * 0.010],
+         [(w * 0.64, 0.046), (w * 0.74, 0.054), (w * 0.60, 0.050)],
+         pad, lat, round0=False, round1=False)
+    for at, rise in ((0.20, 0.080), (-0.19, 0.095)):   # Vorder- und Hinterzwiesel
+        arch = back + fw * at + UP * 0.030
+        tube('arch', [arch - lat * w * 0.48, arch + UP * rise, arch + lat * w * 0.48],
+             [0.018, 0.024, 0.018], pad, fw, seg=6)
+    srad = [(w * 1.01, top * 1.01), (w * 1.04, top * 1.03), (w * 0.98, top * 0.99)]
+    for sgn in (1, -1):
+        patch('skirt', [axis - fw * L * 0.075, axis + fw * L * 0.010,
+                        axis + fw * L * 0.090],
+              srad, M['tack'], lat, sgn * 0.16, sgn * 1.16, lift=0.020, seg=6)
+
+    # --- girth: the one strap that actually holds the saddle on --------------
+    gc = P(L * 0.06, body_z + hu * 0.10 + H * rear * 0.24)
+    _loop('girth', gc, lat, UP, w * 1.05, d * 1.06, 0.030, pad, fw)
+
+    # --- breast collar: over the point of the shoulder, round the chest ------
+    br = P(L * 0.26, body_z - d * 0.30 + H * rear * 0.30)
+    for s in (1, -1):
+        tube('breaststrap', [back + fw * 0.16 + lat * (w * 0.52 * s),
+                             P(L * 0.20, body_z + d * 0.30 + H * rear * 0.28)
+                             + lat * (w * 0.86 * s),
+                             br + lat * (w * 0.70 * s)],
+             [0.026, 0.028, 0.028], pad, fw, seg=6)
+    tube('breastplate', [br + lat * w * 0.72, br + fw * L * 0.05, br - lat * w * 0.72],
+         [0.028, 0.034, 0.028], pad, UP, seg=8)
+
+    # --- stirrups: leather and iron, hanging plumb ---------------------------
+    for s in (1, -1):
+        hang = back + lat * (w * 0.78 * s) - UP * 0.05
+        foot = hang - UP * (H * 0.34) + fw * L * 0.010
+        tube('leather', [hang, foot], [0.022, 0.020], pad, fw, seg=5)
+        _loop('iron', foot - UP * 0.055, fw, UP, 0.058, 0.052, 0.017,
+              M['iron'], lat, n=12)
+
+    # --- bridle: browband, cheekpiece, noseband, throatlatch, bit ------------
+    brow = poll + fw * L * 0.030 + UP * d * 0.16
+    band = nose - fw * L * 0.055                     # where the noseband sits
+    bit = nose - fw * L * 0.030 - UP * d * 0.14
+    tube('browband', [brow + lat * w * 0.34, brow + fw * L * 0.010,
+                      brow - lat * w * 0.34], [0.019, 0.021, 0.019], pad, UP, seg=7)
+    # The noseband rides square on the muzzle, so its plane follows the head
+    # rather than the world -- a vertical ring on a grazing horse cuts into it.
+    hax = (nose - poll).normalized()
+    _loop('noseband', band, lat, lat.cross(hax).normalized(),
+          w * 0.32, d * 0.34, 0.021, pad, hax, n=12)
+    for s in (1, -1):
+        tube('cheekpiece', [brow + lat * (w * 0.32 * s),
+                            band + lat * (w * 0.30 * s) + UP * d * 0.08,
+                            bit + lat * (w * 0.26 * s)],
+             [0.019, 0.019, 0.019], pad, fw, seg=6)
+        tube('throatlatch', [brow + lat * (w * 0.30 * s),
+                             poll - fw * L * 0.045 - UP * d * 0.22
+                             + lat * (w * 0.16 * s)],
+             [0.017, 0.017], pad, fw, seg=5)
+        ball('bitring', bit + lat * (w * 0.30 * s), 0.034, 0.014, 0.034,
+             M['iron'], fw, lat)
+        # Rein from the bit, along the neck, to where the hand is: it is the
+        # line that ties rider and horse together and the first thing missing
+        # when cavalry looks like a man balanced on a pony.
+        tube('rein', [bit + lat * (w * 0.30 * s),
+                      crest + UP * d * 0.24 + lat * (w * 0.42 * s),
+                      seat + fw * 0.17 + UP * 0.09 + lat * (w * 0.22 * s)],
+             [0.018, 0.018, 0.018], pad, lat, seg=6)
+    return seat
+
+
+# ---------------------------------------------------------------------------
+# cavalry: the soldier of blender_villager, seated on the horse above
+# ---------------------------------------------------------------------------
+import blender_soldiers as sd                        # noqa: E402  (needs v first)
+
+RIDERS = {
+    'scout':    dict(age=3, weapon='spear', shield=None, armour='none', helm='bare'),
+    'knight':   dict(age=5, weapon='sword', shield='round', armour='mail',
+                     helm='kettle'),
+    'cavalier': dict(age=7, weapon='sword2', shield=None, armour='brig',
+                     helm='kettle'),
+}
+
+RIDE_GUARD = dict(sd.GUARD)
+RIDE_GUARD.update(ride=[(0.0, 1.0)], fa=[(0.0, 0.30)], fb=[(0.0, 0.28)],
+                  lean=[(0.00, 6.0), (0.50, 8.0), (0.99, 6.0)], knee=[(0.0, 0.0)])
+RIDE_MARCH = dict(sd.MARCH)
+RIDE_MARCH.update(ride=[(0.0, 1.0)], fa=[(0.0, 0.30)], fb=[(0.0, 0.28)],
+                  la=[(0.0, 0.0)], lb=[(0.0, 0.0)],
+                  lean=[(0.00, 5.0), (0.50, 10.0), (0.99, 5.0)], knee=[(0.0, 0.0)])
+
+
+def rider_attack(weapon):
+    t = dict(sd.ATTACK[weapon])
+    t.update(ride=[(0.0, 1.0)], fa=[(0.0, 0.30)], fb=[(0.0, 0.28)],
+             la=[(0.0, 0.0)], lb=[(0.0, 0.0)], knee=[(0.0, 0.0)])
+    return t
+
+
+def make_cavalry(unit, table, beast_table):
+    """A pose function that draws the horse and then the man on top of it."""
+    spec = RIDERS[unit]
+    kit = dict(KITS[spec['age']])
+    kit.update(armour=spec['armour'], helm=spec['helm'], shield=spec['shield'])
+    if spec['armour'] == 'mail':
+        kit.update(cloth=(0.52, 0.53, 0.56), cloth2=(0.38, 0.39, 0.42),
+                   garment='cotte', hem=-0.14, head='none')
+    elif spec['armour'] == 'brig':
+        kit.update(cloth=(0.34, 0.28, 0.30), cloth2=(0.22, 0.19, 0.20),
+                   garment='doublet', hem=-0.02, head='none')
+    else:
+        kit.update(head='none')
+    horse = beast_pose(beast_table)
+    rider = v.poser_from(table, spec['weapon'], sd.HANDS[spec['weapon']])
+
+    def build(pose_t, fw, M, team, _kit=None):
+        seat = build_beast('horse', horse(pose_t), fw, saddle=True)
+        p = rider(pose_t)
+        p['hipz'] = seat.z + 0.10
+        v.build_villager(p, fw, M, team, kit)
+    return build, kit
+
+
+def main():
+    args = [a for a in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+            if not a.startswith('-')]
+    dry = '--manifest-only' in sys.argv
+    # Ein Argument ist entweder eine Art/Einheit oder eine Bewegung. Ohne die
+    # Trennung kostet eine Korrektur an der Ruhepose einen vollen Render aller
+    # drei Bewegungen -- bei acht Richtungen ist das eine Stunde fuer nichts.
+    MOVES = ('graze', 'dead', 'hop', 'attack', 'walk', 'stand')
+    moves = set(a for a in args if a in MOVES)
+    want = set(args) - moves
+
+    v.TOOLS.update(sd.WEAPONS)
+    v.SOLDIER_HOOKS = (sd._armour, sd._helmet, sd._shield)
+    os.makedirs(OUT_DIR, exist_ok=True)
+    info = {'beast': {}, 'cavalry': {}}
+
+    for name in ('sheep', 'boar', 'deer', 'hare'):
+        if want and name not in want:
+            continue
+        per = {}
+        per_move = [('graze', GRAZE, 10, 5.0), ('dead', DEAD, 1, 1.0)]
+        if name == 'hare':
+            per_move.insert(1, ('hop', HOP, 12, 0.55))
+        per_move = [m for m in per_move if not moves or m[0] in moves]
+        if not per_move:
+            continue
+        for move, table, frames, period in per_move:
+            sheet = 'beast_%s_%s' % (name, move) if move != 'graze' else 'beast_' + name
+            entry = render_sheet(sheet, beast_pose(table), frames, OUT_DIR,
+                                 None, dry,
+                                 builder=lambda p, fw, M, team, kit, n=name:
+                                 build_beast(n, p, fw))
+            entry.update(sheet=sheet, period=period, clock='time')
+            per[move] = entry
+        info['beast'][name] = per
+        print('BEAST %s fertig' % name)
+
+    for unit in RIDERS:
+        if want and unit not in want:
+            continue
+        per = {}
+        for move, table, beast, frames, period in [
+                m for m in (
+                    ('attack', rider_attack(RIDERS[unit]['weapon']), REAR, 14, 1.10),
+                    ('walk', RIDE_MARCH, TROT, 16, 0.80),
+                    ('stand', RIDE_GUARD, STAND, 8, 4.00))
+                if not moves or m[0] in moves]:
+            build, kit = make_cavalry(unit, table, beast)
+            sheet = '%s_%s' % (unit, move)
+            # A horse seen from the front is nothing like a mirrored side view,
+            # so the cavalry never had the two-row sheet. Four rows were still
+            # too few: a rider whose path lay between two cardinals was drawn
+            # facing up to 45 degrees away from where he was going, and a horse
+            # travelling sideways to its own body reads as a skid. Eight rows
+            # halve that error to 22.5 degrees, which the eye lets pass.
+            entry = render_sheet(sheet, lambda t: t, frames, OUT_DIR, kit, dry,
+                                 builder=build, facings=v.FACINGS_8)
+            entry.update(sheet=sheet, period=period,
+                         clock='time' if move == 'stand' else 'anim')
+            per[move] = entry
+        info['cavalry'][unit] = per
+        print('CAVALRY %s fertig' % unit)
+
+    mpath = os.path.join(OUT_DIR, 'manifest.json')
+    prev = {}
+    if os.path.exists(mpath):
+        with open(mpath, 'r', encoding='utf-8') as fh:
+            prev = json.load(fh)
+    for k, val in info.items():
+        dst = prev.setdefault(k, {})
+        for name, per in val.items():
+            dst.setdefault(name, {}).update(per)
+    with open(mpath, 'w', encoding='utf-8') as fh:
+        json.dump(prev, fh, indent=1)
+    print('MANIFEST beasts=%d cavalry=%d'
+          % (len(prev.get('beast', {})), len(prev.get('cavalry', {}))))
+
+
+if __name__ == '__main__':
+    main()

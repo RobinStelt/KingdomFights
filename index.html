@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Age of Kingdoms — RTS</title>
+<style>
+  :root {
+    --panel: #2b2116;
+    --panel2: #3b2d1d;
+    --edge: #6b5334;
+    --gold: #e8c14a;
+    --text: #f2e6cf;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #0d0f0c; color: var(--text);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #game { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #viewport { position: relative; flex: 1; overflow: hidden; }
+  canvas#main { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+  /* ---------- top resource bar ---------- */
+  #topbar {
+    display: flex; align-items: center; gap: 4px; padding: 4px 10px;
+    background: linear-gradient(#4a3a25, #2b2116);
+    border-bottom: 2px solid var(--edge); font-size: 15px; flex-wrap: wrap;
+    z-index: 5;
+  }
+  .res {
+    display: flex; align-items: center; gap: 5px; min-width: 82px;
+    padding: 2px 6px; border-radius: 4px; cursor: default;
+  }
+  .res:hover { background: rgba(0,0,0,.22); }
+  .res .ic {
+    width: 21px; height: 21px; display: block; flex: none;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,.55));
+  }
+  .res b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #agebadge {
+    margin-left: auto; padding: 3px 12px; border: 1px solid var(--edge);
+    border-radius: 4px; background: #1e1710; color: var(--gold); font-weight: 700;
+  }
+  #clock { padding: 3px 8px; opacity: .85; font-variant-numeric: tabular-nums; }
+  .tbtn {
+    padding: 3px 9px; border: 1px solid var(--edge); border-radius: 4px;
+    background: #3b2d1d; color: var(--text); cursor: pointer; font-size: 13px;
+  }
+  .tbtn:hover { background: #55402a; }
+
+  /* ---------- bottom panel ---------- */
+  #bottom {
+    display: flex; gap: 6px; padding: 6px; height: 176px;
+    background: linear-gradient(#3b2d1d, #221a11);
+    border-top: 2px solid var(--edge); z-index: 5;
+  }
+  #minimapWrap {
+    width: 214px; height: 100%; border: 2px solid var(--edge); border-radius: 4px;
+    background: #10140f; position: relative; flex: none;
+  }
+  canvas#minimap { width: 100%; height: 100%; display: block; cursor: pointer; image-rendering: pixelated; }
+
+  #selpanel {
+    width: 250px; flex: none; border: 2px solid var(--edge); border-radius: 4px;
+    background: #241b12; padding: 7px; overflow: hidden;
+  }
+  #selname { font-weight: 700; color: var(--gold); font-size: 15px; }
+  #selsub { font-size: 12px; opacity: .8; margin-bottom: 4px; }
+  #selstats { font-size: 12px; line-height: 1.45; }
+  #selstats span.k { opacity: .7; }
+  .wslot {
+    display: inline-block; width: 9px; height: 11px; margin-right: 2px;
+    border: 1px solid var(--edge); border-radius: 2px; background: #1e1710;
+    vertical-align: -1px;
+  }
+  .wslot.on { background: #7fa8e0; border-color: #a8c8f0; }
+  #selgrid { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 5px; max-height: 76px; overflow: auto; }
+  .selicon {
+    width: 27px; height: 27px; border: 1px solid var(--edge); border-radius: 3px;
+    background: #3a2c1c; font-size: 12px; display: flex; align-items: center;
+    justify-content: center; cursor: pointer; position: relative;
+  }
+  .selicon .hpb { position: absolute; bottom: 0; left: 0; height: 3px; background: #3fbf4f; }
+
+  #cmdwrap { flex: 1; border: 2px solid var(--edge); border-radius: 4px; background: #241b12; padding: 6px; display: flex; flex-direction: column; }
+  #cmdgrid { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 5px; align-content: start; overflow: auto; }
+  .cmd {
+    width: 56px; height: 56px; border: 2px solid var(--edge); border-radius: 4px;
+    background: linear-gradient(#4d3b26, #33271a); color: var(--text);
+    cursor: pointer; position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 11px; padding: 2px; line-height: 1.1;
+  }
+  .cmd:hover { border-color: var(--gold); }
+  .cmd.disabled { opacity: .42; cursor: not-allowed; }
+  .cmd .big { font-size: 19px; font-weight: 700; color: var(--gold); }
+  .cmd .hk { position: absolute; top: 1px; right: 3px; font-size: 9px; opacity: .75; }
+  #queue { display: flex; gap: 3px; margin-top: 5px; align-items: center; min-height: 30px; flex-wrap: wrap; }
+  .qitem {
+    width: 28px; height: 28px; border: 1px solid var(--edge); border-radius: 3px;
+    background: #3a2c1c; font-size: 11px; display: flex; align-items: center;
+    justify-content: center; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .qitem .pg { position: absolute; bottom: 0; left: 0; height: 4px; background: var(--gold); }
+
+  /* ---------- overlays ---------- */
+  #tooltip {
+    position: fixed; z-index: 40; pointer-events: none; max-width: 280px;
+    background: #16110b; border: 1px solid var(--edge); border-radius: 4px;
+    padding: 7px 9px; font-size: 12px; line-height: 1.4; display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.6);
+  }
+  #tooltip b { color: var(--gold); }
+  #toasts {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 4px; align-items: center; z-index: 20; pointer-events: none;
+  }
+  .toast {
+    background: rgba(20,14,8,.86); border: 1px solid var(--edge); border-radius: 4px;
+    padding: 5px 12px; font-size: 13px; animation: fade 4s forwards;
+  }
+  .toast.warn { border-color: #d05a5a; color: #ffc9c9; }
+  @keyframes fade { 0%{opacity:0;transform:translateY(-6px)} 8%{opacity:1;transform:none} 80%{opacity:1} 100%{opacity:0} }
+
+  /* keyboard focus must stay visible on the dark chrome */
+  .tbtn:focus-visible, .btn:focus-visible, .opt:focus-visible,
+  .cmd:focus-visible, .qitem:focus-visible, .selicon:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; opacity: 1; }
+  }
+
+  /* ---------- scoreboard ---------- */
+  #scoreboard {
+    position: absolute; top: 8px; right: 8px; z-index: 15;
+    background: rgba(20,14,8,.78); border: 1px solid var(--edge); border-radius: 5px;
+    padding: 5px 7px; font-size: 12.5px; min-width: 168px;
+    display: flex; flex-direction: column; gap: 2px;
+    backdrop-filter: blur(2px);
+  }
+  #scoreboard .sbhead {
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    opacity: .55; padding: 0 2px 2px; display: flex; justify-content: space-between;
+  }
+  .sbrow {
+    display: flex; align-items: center; gap: 7px; padding: 3px 4px; border-radius: 3px;
+  }
+  .sbrow.me { background: rgba(255,255,255,.09); }
+  .sbrow.out { opacity: .42; text-decoration: line-through; }
+  .sbrow .dot { width: 11px; height: 11px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+  .sbrow .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sbrow .sc { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold); }
+  .sbrow .ag { font-size: 10px; opacity: .6; width: 26px; text-align: right; }
+
+  #resbar { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+  .resicon { display: block; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+  .res.low b { color: #ff9b9b; }
+  /* a good whose production chain does not exist yet: shown, but muted */
+  .res.future { opacity: .45; }
+  .storeRow.future { opacity: .4; }
+  .storeRow.future .amt { font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+
+  /* ---------- side panels (warehouse, tree) ---------- */
+  .sidepanel {
+    position: fixed; top: 46px; bottom: 190px; right: 8px; width: 330px; z-index: 30;
+    background: linear-gradient(#33271a, #1e1710); border: 2px solid var(--edge);
+    border-radius: 6px; display: flex; flex-direction: column;
+    box-shadow: 0 8px 26px rgba(0,0,0,.6);
+  }
+  .sidepanel.wide { width: 560px; left: 50%; right: auto; transform: translateX(-50%); }
+  /* the [hidden] attribute is only display:none at very low specificity, so a
+     class rule with display:flex would otherwise keep the panel on screen */
+  .sidepanel[hidden] { display: none; }
+  .sphead {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; border-bottom: 1px solid var(--edge);
+    font-weight: 700; color: var(--gold); letter-spacing: .04em;
+  }
+  .spclose {
+    background: none; border: 1px solid var(--edge); color: var(--text);
+    border-radius: 3px; cursor: pointer; padding: 1px 7px; font-size: 13px;
+  }
+  .spbody { flex: 1; overflow: auto; padding: 8px 10px; font-size: 12.5px; }
+  .sptabs { display: flex; flex-wrap: wrap; gap: 3px; padding: 6px 8px 0; }
+  .sptab {
+    padding: 4px 9px; border: 1px solid var(--edge); border-radius: 4px 4px 0 0;
+    background: #2a2015; cursor: pointer; font-size: 12px;
+  }
+  .sptab.sel { border-color: var(--gold); background: #55402a; color: #fff; }
+  .storeGroup { margin-bottom: 10px; }
+  .storeGroup h4 {
+    margin: 0 0 4px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+    opacity: .55; font-weight: 600;
+  }
+  .storeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 3px; }
+  .storeRow {
+    display: flex; align-items: center; gap: 5px; padding: 3px 5px;
+    background: rgba(0,0,0,.22); border-radius: 3px; overflow: hidden;
+  }
+  /* the name yields before the amount does, so a long good never pushes the
+     figure out of its column */
+  .storeRow > span:nth-child(2) {
+    flex: 1 1 auto; min-width: 0; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .storeRow .amt { flex: 0 0 auto; }
+
+  .storeRow .amt { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .storeRow.zero { opacity: .38; }
+  .storeRow.short .amt { color: #ff9b9b; }
+  .treeRow {
+    display: flex; align-items: flex-start; gap: 8px; padding: 6px 7px; margin-bottom: 3px;
+    border: 1px solid #4a3a25; border-radius: 4px; background: rgba(0,0,0,.18);
+  }
+  .treeRow.locked { opacity: .45; }
+  .treeRow.done { border-color: #4a7a3a; }
+  .treeRow .ti { font-size: 17px; width: 22px; text-align: center; color: var(--gold); }
+  .treeRow .tn { font-weight: 700; }
+  .treeRow .td { font-size: 11.5px; opacity: .8; line-height: 1.35; }
+  .treeRow .tc { font-size: 11px; color: var(--gold); }
+  .chain { font-size: 11.5px; opacity: .9; margin-top: 2px; }
+
+  #hint {
+    position: absolute; left: 10px; bottom: 10px; font-size: 12px; opacity: .55;
+    background: rgba(0,0,0,.35); padding: 5px 8px; border-radius: 4px; z-index: 10; max-width: 340px;
+  }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(6,8,6,.86); z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal .card {
+    background: linear-gradient(#3b2d1d, #241b12); border: 2px solid var(--edge);
+    border-radius: 8px; padding: 26px 30px; max-width: 560px; text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,.7);
+    max-height: 92vh; overflow-y: auto;
+  }
+  .modal h1 { margin: 0 0 6px; color: var(--gold); font-size: 30px; letter-spacing: .5px; }
+  .modal h2 { margin: 0 0 14px; font-size: 19px; color: var(--gold); }
+  .modal p { font-size: 13.5px; line-height: 1.55; opacity: .92; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .opt {
+    padding: 8px 14px; border: 2px solid var(--edge); border-radius: 5px;
+    background: #33271a; cursor: pointer; font-size: 14px;
+  }
+  .opt.sel { border-color: var(--gold); background: #55402a; color: #fff; }
+  .btn {
+    padding: 11px 34px; border: 2px solid var(--gold); border-radius: 6px;
+    background: #5a4326; color: #fff; font-size: 17px; cursor: pointer; font-weight: 700;
+  }
+  .btn:hover { background: #715433; }
+  .keys { text-align: left; font-size: 12.5px; line-height: 1.7; margin: 12px auto; max-width: 460px; opacity: .9; }
+  .keys code { background: #1a140d; border: 1px solid #55402a; border-radius: 3px; padding: 1px 5px; color: var(--gold); }
+  table.stats { margin: 10px auto; font-size: 13px; border-collapse: collapse; }
+  table.stats td, table.stats th { padding: 3px 12px; border-bottom: 1px solid #4a3a25; }
+
+  /* ---------- lobby / menu ---------- */
+  .modal .card h2 { margin: 14px 0 4px; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+  .tabs { display: flex; gap: 4px; justify-content: center; margin: 16px 0 4px; }
+  .tab {
+    padding: 7px 16px; border: 2px solid var(--edge); border-bottom-width: 3px;
+    border-radius: 5px 5px 0 0; background: #2a2015; cursor: pointer; font-size: 14px;
+  }
+  .tab.sel { border-color: var(--gold); background: #55402a; color: #fff; }
+  .pane { border-top: 1px solid var(--edge); padding-top: 6px; }
+  .field {
+    padding: 8px 12px; border: 2px solid var(--edge); border-radius: 5px;
+    background: #1a140d; color: var(--text); font-size: 15px; font-family: inherit; width: 200px;
+  }
+  .field:focus { outline: none; border-color: var(--gold); }
+  .field.code { text-transform: uppercase; letter-spacing: .3em; text-align: center; font-weight: 700; }
+  .lobbycode {
+    font-size: 34px; font-weight: 700; letter-spacing: .32em; color: var(--gold);
+    background: #1a140d; border: 2px solid var(--edge); border-radius: 6px;
+    padding: 10px 6px 10px 18px; margin: 4px auto; max-width: 280px;
+  }
+  .players { display: flex; flex-direction: column; gap: 5px; margin: 10px 0; }
+  .prow {
+    display: flex; align-items: center; gap: 9px; padding: 7px 12px;
+    border: 1px solid var(--edge); border-radius: 5px; background: #2a2015; font-size: 14px;
+  }
+  .prow .dot { width: 13px; height: 13px; border-radius: 3px; flex: none; }
+  .prow .tag { margin-left: auto; font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: .06em; }
+  /* ---------- savegames ---------- */
+  .srow { display: flex; align-items: center; gap: 9px; padding: 7px 10px;
+    border: 1px solid var(--edge); border-radius: 5px; background: #2a2015;
+    font-size: 14px; text-align: left; }
+  .srow .sname { font-weight: 700; min-width: 118px; }
+  .srow .sinfo { font-size: 11.5px; opacity: .72; }
+  .srow .sbtns { margin-left: auto; display: flex; gap: 5px; flex: none; }
+  .srow.empty .sname, .srow.empty .sinfo { opacity: .45; }
+  #menuError { color: #ff9b9b; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  #netstatus { font-size: 12px; padding: 0 8px; opacity: .9; }
+  #netstatus.warn { color: #ffc46b; }
+  #netstatus.bad { color: #ff8888; }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="topbar">
+    <div id="resbar"></div>
+    <button class="tbtn" id="btn-store" title="Lager öffnen (L)">Lager</button>
+    <button class="tbtn" id="btn-tree" title="Baum der Gebäude und Forschungen (T)">Baum</button>
+    <button class="tbtn" id="btn-idle" title="Untätigen Dorfbewohner auswählen (.)">Untätig</button>
+    <button class="tbtn" id="btn-save" title="Spielstände (Strg+S schnellspeichern, Strg+L laden)">Speichern</button>
+    <button class="tbtn" id="btn-speed">Tempo 1x</button>
+    <button class="tbtn" id="btn-pause">Pause</button>
+    <button class="tbtn" id="btn-help">Hilfe</button>
+    <button class="tbtn" id="btn-resign" hidden>Aufgeben</button>
+    <div id="clock">00:00</div>
+    <div id="netstatus"></div>
+    <div id="agebadge">Dunkle Zeit</div>
+  </div>
+
+  <div id="viewport">
+    <canvas id="main"></canvas>
+    <div id="scoreboard"></div>
+    <div id="toasts"></div>
+    <div id="hint">Linksklick wählt aus · Rechtsklick befiehlt · <b>B</b> Bauen · <b>H</b> Stadtzentrum · <b>.</b> untätiger Dorfbewohner</div>
+  </div>
+
+  <div id="bottom">
+    <div id="minimapWrap"><canvas id="minimap" width="240" height="180"></canvas></div>
+    <div id="selpanel">
+      <div id="selname">Nichts ausgewählt</div>
+      <div id="selsub"></div>
+      <div id="selstats"></div>
+      <div id="selgrid"></div>
+    </div>
+    <div id="cmdwrap">
+      <div id="cmdgrid"></div>
+      <div id="queue"></div>
+    </div>
+  </div>
+</div>
+
+<div id="storePanel" class="sidepanel" hidden>
+  <div class="sphead"><span>Lager</span><button class="spclose" id="storeClose">✕</button></div>
+  <div class="spbody" id="storeBody"></div>
+</div>
+
+<div id="treePanel" class="sidepanel wide" hidden>
+  <div class="sphead"><span>Gebäude &amp; Forschung</span><button class="spclose" id="treeClose">✕</button></div>
+  <div class="sptabs" id="treeTabs"></div>
+  <div class="spbody" id="treeBody"></div>
+</div>
+
+<div id="tooltip"></div>
+
+<div class="modal" id="startModal">
+  <div class="card">
+    <h1>AGE OF KINGDOMS</h1>
+    <p>Ein Echtzeit-Strategiespiel im Stil von Age of Empires II.<br>
+       Sammle Rohstoffe, baue deine Stadt, erforsche Zeitalter und besiege deine Gegner.</p>
+
+    <div class="tabs" id="modeTabs">
+      <div class="tab sel" data-mode="single">Einzelspieler</div>
+      <div class="tab" data-mode="host">Online hosten</div>
+      <div class="tab" data-mode="join">Beitreten</div>
+      <div class="tab" data-mode="load">Laden</div>
+    </div>
+
+    <!-- ---------------- singleplayer ---------------- -->
+    <section class="pane" id="pane-single">
+      <h2>Schwierigkeit</h2>
+      <div class="row" id="diffRow">
+        <div class="opt" data-v="easy">Leicht</div>
+        <div class="opt sel" data-v="standard">Normal</div>
+        <div class="opt" data-v="hard">Schwer</div>
+      </div>
+      <h2>Gegner</h2>
+      <div class="row" id="botRow">
+        <div class="opt sel" data-v="1">1 Bot</div>
+        <div class="opt" data-v="2">2 Bots</div>
+        <div class="opt" data-v="3">3 Bots</div>
+      </div>
+      <h2>Kartengröße</h2>
+      <div class="row" id="sizeRow">
+        <div class="opt" data-v="80">Klein</div>
+        <div class="opt sel" data-v="112">Mittel</div>
+        <div class="opt" data-v="140">Groß</div>
+      </div>
+      <div class="row"><button class="btn" id="startBtn">Spiel starten</button></div>
+    </section>
+
+    <!-- ---------------- host ---------------- -->
+    <section class="pane" id="pane-host" hidden>
+      <h2>Dein Name</h2>
+      <div class="row"><input class="field" id="hostName" maxlength="16" placeholder="Spieler" /></div>
+      <h2>Menschliche Spieler</h2>
+      <div class="row" id="slotRow">
+        <div class="opt sel" data-v="2">2</div>
+        <div class="opt" data-v="3">3</div>
+        <div class="opt" data-v="4">4</div>
+      </div>
+      <h2>Zusätzlicher Bot</h2>
+      <div class="row" id="hostAiRow">
+        <div class="opt sel" data-v="">Kein Bot</div>
+        <div class="opt" data-v="standard">Normal</div>
+        <div class="opt" data-v="hard">Schwer</div>
+      </div>
+      <h2>Kartengröße</h2>
+      <div class="row" id="hostSizeRow">
+        <div class="opt" data-v="80">Klein</div>
+        <div class="opt sel" data-v="112">Mittel</div>
+        <div class="opt" data-v="140">Groß</div>
+      </div>
+      <div class="row"><button class="btn" id="hostBtn">Partie eröffnen</button></div>
+    </section>
+
+    <!-- ---------------- join ---------------- -->
+    <section class="pane" id="pane-join" hidden>
+      <h2>Dein Name</h2>
+      <div class="row"><input class="field" id="joinName" maxlength="16" placeholder="Spieler" /></div>
+      <h2>Beitrittscode</h2>
+      <div class="row"><input class="field code" id="joinCode" maxlength="5" placeholder="ABCDE" /></div>
+      <div class="row"><button class="btn" id="joinBtn">Beitreten</button></div>
+    </section>
+
+    <!-- ---------------- load ---------------- -->
+    <section class="pane" id="pane-load" hidden>
+      <h2>Gespeicherte Partien</h2>
+      <div id="menuSaveList" class="players"></div>
+      <p style="font-size:12px;opacity:.75;margin:2px 0 10px">
+        Spielstände liegen in diesem Browser. Wer sie behalten will, sichert sie als Datei.
+      </p>
+      <div class="row"><button class="opt" id="menuImportBtn">Aus Datei laden …</button></div>
+    </section>
+
+    <!-- ---------------- lobby ---------------- -->
+    <section class="pane" id="pane-lobby" hidden>
+      <h2>Beitrittscode</h2>
+      <div class="lobbycode" id="lobbyCode">—</div>
+      <p style="font-size:12px;opacity:.75;margin:2px 0 10px">
+        Gib diesen Code an deine Mitspieler weiter. Alle brauchen dieselbe Adresse dieses Servers.
+      </p>
+      <div id="lobbyPlayers" class="players"></div>
+      <div class="row">
+        <button class="btn" id="lobbyStartBtn">Partie starten</button>
+        <button class="opt" id="lobbyLeaveBtn">Verlassen</button>
+      </div>
+      <div id="lobbyHint" style="font-size:12px;opacity:.75"></div>
+    </section>
+
+    <div id="menuError"></div>
+
+    <div class="keys">
+      <code>Links</code> auswählen · <code>Rechts</code> Befehl · <code>Shift</code> Auswahl erweitern<br>
+      <code>B</code> Baumenü · <code>H</code> Stadtzentrum · <code>.</code> untätiger Dorfbewohner · <code>A</code>+Klick Angriffsbefehl<br>
+      <code>Pfeiltasten</code>/Bildschirmrand scrollen · <code>Mausrad</code> zoomen · <code>Strg+1-9</code> Gruppe speichern<br>
+      <code>Strg+S</code> schnellspeichern · <code>Strg+L</code> Schnellspeicher laden
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="saveModal" style="display:none">
+  <div class="card">
+    <h1>Spielstände</h1>
+    <p>Vier Plätze in diesem Browser. Ein Platz wird beim Speichern überschrieben.</p>
+    <div id="gameSaveList" class="players"></div>
+    <div class="row">
+      <button class="opt" id="saveExportBtn">Als Datei sichern</button>
+      <button class="opt" id="saveImportBtn">Aus Datei laden</button>
+    </div>
+    <div class="row"><button class="btn" id="saveCloseBtn">Zurück</button></div>
+  </div>
+</div>
+
+<input type="file" id="saveFile" accept=".json,application/json" hidden />
+
+<div class="modal" id="endModal" style="display:none">
+  <div class="card">
+    <h1 id="endTitle">Sieg!</h1>
+    <p id="endText"></p>
+    <div id="endStats"></div>
+    <div class="row"><button class="btn" id="againBtn">Neues Spiel</button></div>
+  </div>
+</div>
+
+<script src="src/utils.js"></script>
+<script src="src/content_res.js"></script>
+<script src="src/content_build.js"></script>
+<script src="src/content_unit.js"></script>
+<script src="src/world.js"></script>
+<script src="src/entities.js"></script>
+<script src="src/production.js"></script>
+<script src="src/commands.js"></script>
+<script src="src/net.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/render_build.js"></script>
+<script src="src/render_props.js"></script>
+<script src="src/render.js"></script>
+<script src="src/input.js"></script>
+<script src="src/res_icons.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/save.js"></script>
+<script src="src/menu.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>

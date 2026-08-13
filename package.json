@@ -1,0 +1,32 @@
+{
+  "name": "age-of-kingdoms",
+  "version": "1.0.0",
+  "description": "Echtzeit-Strategiespiel im Browser mit Lockstep-Multiplayer",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "render": "node tools/export_looks.js && node tools/blender.js tools/blender_buildings.py",
+    "assets:webp": "node tools/blender.js tools/convert_webp.py",
+    "start": "node build.js && node server/server.js",
+    "serve": "node server/server.js",
+    "test": "node test/content.js && node test/looks.js && node build.js && node test/determinism.js 6 && node test/netmatch.js 45 && node test/savegame.js 6 && node test/browser.js",
+    "test:determinism": "node test/determinism.js 12",
+    "test:net": "node test/netmatch.js 30",
+    "test:client": "node build.js && node test/browser.js",
+    "test:save": "node test/savegame.js 8",
+    "test:content": "node test/content.js && node test/looks.js",
+    "sim": "node test/headless.js 15 777",
+    "render:units": "node tools/blender.js tools/blender_villager.py && node tools/blender.js tools/blender_soldiers.py && node tools/blender.js tools/blender_beasts.py && node tools/blender.js tools/blender_machines.py",
+    "preview:unit": "node tools/blender.js tools/villager_preview.py --",
+    "render:world": "node tools/blender.js tools/blender_props.py && node tools/blender.js tools/blender_ground.py",
+    "render:all": "npm run render && npm run render:units && npm run render:world && npm run assets:webp",
+    "show": "node tools/blender.js --gui tools/blender_show.py --",
+    "show:blend": "node tools/blender.js tools/blender_show.py --"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

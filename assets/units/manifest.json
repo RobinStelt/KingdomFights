@@ -1,0 +1,2490 @@
+{
+ "villager": {
+  "5": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 32,
+    "ch": 36,
+    "ss": 2,
+    "ax": 15.95,
+    "ay": 31.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 32,
+    "ss": 2,
+    "ax": 14.45,
+    "ay": 26.27,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 28.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 27,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.26,
+    "ay": 27.99,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 35,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 29.04,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 34,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 28.6,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 34,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 28.33,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 34,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 28.71,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 28,
+    "ss": 2,
+    "ax": 11.61,
+    "ay": 21.26,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a5_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "6": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 32,
+    "ch": 36,
+    "ss": 2,
+    "ax": 15.95,
+    "ay": 31.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 31,
+    "ss": 2,
+    "ax": 14.45,
+    "ay": 25.82,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 28.13,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 28,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.76,
+    "ay": 27.72,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 35,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 29.12,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 34,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 28.46,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 34,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 28.11,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 33,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 28.6,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 28,
+    "ss": 2,
+    "ax": 11.61,
+    "ay": 21.44,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a6_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "7": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 32,
+    "ch": 36,
+    "ss": 2,
+    "ax": 15.95,
+    "ay": 31.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 31,
+    "ss": 2,
+    "ax": 14.45,
+    "ay": 26.05,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 34,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 28.38,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 28,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.89,
+    "ay": 27.97,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 35,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 29.37,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 34,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 28.71,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 34,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 28.36,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 34,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 28.85,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 29,
+    "ss": 2,
+    "ax": 11.61,
+    "ay": 21.72,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a7_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "0": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 35,
+    "ss": 2,
+    "ax": 14.5,
+    "ay": 29.62,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 30,
+    "ss": 2,
+    "ax": 12.65,
+    "ay": 24.96,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 32,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 27.26,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 27,
+    "ch": 32,
+    "ss": 2,
+    "ax": 13.31,
+    "ay": 26.87,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 34,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 28.22,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 33,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 27.58,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 33,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 27.25,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 33,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 27.71,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 27,
+    "ss": 2,
+    "ax": 11.64,
+    "ay": 20.58,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a0_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "1": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 32,
+    "ch": 36,
+    "ss": 2,
+    "ax": 15.57,
+    "ay": 30.83,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 31,
+    "ss": 2,
+    "ax": 14.45,
+    "ay": 25.92,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 28.23,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 28,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.74,
+    "ay": 27.83,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 35,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 29.2,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 34,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 28.56,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 34,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 28.22,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 34,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 28.7,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 28,
+    "ss": 2,
+    "ax": 11.64,
+    "ay": 21.52,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a1_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "2": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 32,
+    "ch": 36,
+    "ss": 2,
+    "ax": 15.95,
+    "ay": 31.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 30,
+    "ss": 2,
+    "ax": 14.45,
+    "ay": 24.74,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 32,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 26.92,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 26,
+    "ch": 32,
+    "ss": 2,
+    "ax": 12.94,
+    "ay": 26.55,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 33,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 27.81,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 32,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 27.23,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 33,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 26.91,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 32,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 27.35,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 27,
+    "ss": 2,
+    "ax": 11.61,
+    "ay": 20.16,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a2_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "3": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 32,
+    "ch": 36,
+    "ss": 2,
+    "ax": 15.95,
+    "ay": 31.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 32,
+    "ss": 2,
+    "ax": 14.45,
+    "ay": 26.27,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 28.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 27,
+    "ch": 33,
+    "ss": 2,
+    "ax": 13.26,
+    "ay": 27.99,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 35,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 29.04,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 34,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 28.6,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 34,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 28.33,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 34,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 28.71,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 28,
+    "ss": 2,
+    "ax": 11.61,
+    "ay": 21.26,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a3_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "4": {
+   "chop": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 32,
+    "ch": 36,
+    "ss": 2,
+    "ax": 15.95,
+    "ay": 31.34,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_chop",
+    "period": 1.05,
+    "clock": "anim"
+   },
+   "mine": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 29,
+    "ch": 30,
+    "ss": 2,
+    "ax": 14.45,
+    "ay": 24.97,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_mine",
+    "period": 1.15,
+    "clock": "anim"
+   },
+   "farm": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 27,
+    "ch": 32,
+    "ss": 2,
+    "ax": 13.43,
+    "ay": 27.15,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_farm",
+    "period": 1.3,
+    "clock": "anim"
+   },
+   "forage": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 26,
+    "ch": 32,
+    "ss": 2,
+    "ax": 12.94,
+    "ay": 26.78,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_forage",
+    "period": 1.6,
+    "clock": "anim"
+   },
+   "hunt": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 48,
+    "ch": 34,
+    "ss": 2,
+    "ax": 23.84,
+    "ay": 28.04,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_hunt",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "build": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 26,
+    "ch": 33,
+    "ss": 2,
+    "ax": 12.82,
+    "ay": 27.46,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_build",
+    "period": 0.85,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 20,
+    "ch": 33,
+    "ss": 2,
+    "ax": 9.92,
+    "ay": 27.14,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 16,
+    "ch": 32,
+    "ss": 2,
+    "ax": 7.73,
+    "ay": 27.58,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_stand",
+    "period": 3.2,
+    "clock": "time"
+   },
+   "idle": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 25,
+    "ch": 27,
+    "ss": 2,
+    "ax": 11.61,
+    "ay": 20.39,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "villager_a4_idle",
+    "period": 4.0,
+    "clock": "time"
+   }
+  }
+ },
+ "soldier": {
+  "militia": {
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 33,
+    "ch": 40,
+    "ss": 2,
+    "ax": 16.3,
+    "ay": 34.47,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "militia_attack",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 24,
+    "ch": 34,
+    "ss": 2,
+    "ax": 13.23,
+    "ay": 27.89,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "militia_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 29,
+    "ch": 33,
+    "ss": 2,
+    "ax": 14.29,
+    "ay": 28.24,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "militia_stand",
+    "period": 3.2,
+    "clock": "time"
+   }
+  },
+  "archer": {
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 30,
+    "ch": 36,
+    "ss": 2,
+    "ax": 14.91,
+    "ay": 30.88,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "archer_attack",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 30,
+    "ch": 34,
+    "ss": 2,
+    "ax": 14.59,
+    "ay": 28.4,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "archer_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 25,
+    "ch": 34,
+    "ss": 2,
+    "ax": 12.11,
+    "ay": 28.68,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "archer_stand",
+    "period": 3.2,
+    "clock": "time"
+   }
+  },
+  "longsword": {
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 38,
+    "ch": 43,
+    "ss": 2,
+    "ax": 19.0,
+    "ay": 37.55,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "longsword_attack",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 23,
+    "ch": 34,
+    "ss": 2,
+    "ax": 11.37,
+    "ay": 27.96,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "longsword_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 34,
+    "ch": 33,
+    "ss": 2,
+    "ax": 16.53,
+    "ay": 28.31,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "longsword_stand",
+    "period": 3.2,
+    "clock": "time"
+   }
+  },
+  "spearman": {
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 50,
+    "ch": 34,
+    "ss": 2,
+    "ax": 24.52,
+    "ay": 28.84,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "spearman_attack",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 27,
+    "ch": 38,
+    "ss": 2,
+    "ax": 13.49,
+    "ay": 32.51,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "spearman_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 41,
+    "ch": 34,
+    "ss": 2,
+    "ax": 20.26,
+    "ay": 29.04,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "spearman_stand",
+    "period": 3.2,
+    "clock": "time"
+   }
+  },
+  "skirmisher": {
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 45,
+    "ch": 37,
+    "ss": 2,
+    "ax": 22.23,
+    "ay": 31.74,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "skirmisher_attack",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 25,
+    "ch": 35,
+    "ss": 2,
+    "ax": 12.22,
+    "ay": 29.5,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "skirmisher_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 37,
+    "ch": 32,
+    "ss": 2,
+    "ax": 18.04,
+    "ay": 27.32,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "skirmisher_stand",
+    "period": 3.2,
+    "clock": "time"
+   }
+  },
+  "pikeman": {
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 74,
+    "ch": 43,
+    "ss": 2,
+    "ax": 36.68,
+    "ay": 35.12,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "pikeman_attack",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 39,
+    "ch": 56,
+    "ss": 2,
+    "ax": 19.21,
+    "ay": 45.26,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "pikeman_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 61,
+    "ch": 49,
+    "ss": 2,
+    "ax": 30.39,
+    "ay": 39.16,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "pikeman_stand",
+    "period": 3.2,
+    "clock": "time"
+   }
+  },
+  "crossbow": {
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 35,
+    "ch": 34,
+    "ss": 2,
+    "ax": 17.45,
+    "ay": 28.36,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "crossbow_attack",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 27,
+    "ch": 34,
+    "ss": 2,
+    "ax": 13.09,
+    "ay": 27.96,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "crossbow_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 6,
+    "rows": 2,
+    "cw": 32,
+    "ch": 33,
+    "ss": 2,
+    "ax": 15.95,
+    "ay": 28.31,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "crossbow_stand",
+    "period": 3.2,
+    "clock": "time"
+   }
+  }
+ },
+ "beast": {
+  "sheep": {
+   "graze": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 24,
+    "ch": 24,
+    "ss": 2,
+    "ax": 11.44,
+    "ay": 18.08,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_sheep",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 2,
+    "cw": 27,
+    "ch": 27,
+    "ss": 2,
+    "ax": 17.49,
+    "ay": 13.69,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_sheep_dead",
+    "period": 1.0,
+    "clock": "time"
+   }
+  },
+  "deer": {
+   "graze": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 39,
+    "ch": 39,
+    "ss": 2,
+    "ax": 19.21,
+    "ay": 29.96,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_deer",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 2,
+    "cw": 42,
+    "ch": 35,
+    "ss": 2,
+    "ax": 28.58,
+    "ay": 16.66,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_deer_dead",
+    "period": 1.0,
+    "clock": "time"
+   }
+  },
+  "boar": {
+   "graze": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 27,
+    "ch": 27,
+    "ss": 2,
+    "ax": 12.87,
+    "ay": 20.45,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_boar",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 2,
+    "cw": 31,
+    "ch": 30,
+    "ss": 2,
+    "ax": 19.96,
+    "ay": 15.16,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_boar_dead",
+    "period": 1.0,
+    "clock": "time"
+   }
+  },
+  "hare": {
+   "graze": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 15,
+    "ch": 16,
+    "ss": 2,
+    "ax": 7.47,
+    "ay": 10.71,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_hare",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "hop": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 15,
+    "ch": 18,
+    "ss": 2,
+    "ax": 7.48,
+    "ay": 12.11,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_hare_hop",
+    "period": 0.55,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 2,
+    "cw": 17,
+    "ch": 17,
+    "ss": 2,
+    "ax": 9.67,
+    "ay": 8.17,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "beast_hare_dead",
+    "period": 1.0,
+    "clock": "time"
+   }
+  }
+ },
+ "cavalry": {
+  "knight": {
+   "attack": {
+    "cols": 14,
+    "rows": 8,
+    "cw": 50,
+    "ch": 65,
+    "ss": 2,
+    "ax": 24.95,
+    "ay": 51.84,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "knight_attack",
+    "period": 1.1,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 8,
+    "cw": 50,
+    "ch": 53,
+    "ss": 2,
+    "ax": 24.92,
+    "ay": 40.77,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "knight_walk",
+    "period": 0.8,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 8,
+    "rows": 8,
+    "cw": 50,
+    "ch": 53,
+    "ss": 2,
+    "ax": 24.95,
+    "ay": 43.31,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "knight_stand",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "scout": {
+   "attack": {
+    "cols": 14,
+    "rows": 8,
+    "cw": 60,
+    "ch": 65,
+    "ss": 2,
+    "ax": 29.59,
+    "ay": 51.84,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "scout_attack",
+    "period": 1.1,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 8,
+    "cw": 50,
+    "ch": 53,
+    "ss": 2,
+    "ax": 24.92,
+    "ay": 40.77,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "scout_walk",
+    "period": 0.8,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 8,
+    "rows": 8,
+    "cw": 50,
+    "ch": 53,
+    "ss": 2,
+    "ax": 24.95,
+    "ay": 43.31,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "scout_stand",
+    "period": 4.0,
+    "clock": "time"
+   }
+  },
+  "cavalier": {
+   "attack": {
+    "cols": 14,
+    "rows": 8,
+    "cw": 50,
+    "ch": 65,
+    "ss": 2,
+    "ax": 24.95,
+    "ay": 51.84,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "cavalier_attack",
+    "period": 1.1,
+    "clock": "anim"
+   },
+   "walk": {
+    "cols": 16,
+    "rows": 8,
+    "cw": 50,
+    "ch": 53,
+    "ss": 2,
+    "ax": 24.92,
+    "ay": 40.77,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "cavalier_walk",
+    "period": 0.8,
+    "clock": "anim"
+   },
+   "stand": {
+    "cols": 8,
+    "rows": 8,
+    "cw": 50,
+    "ch": 53,
+    "ss": 2,
+    "ax": 24.95,
+    "ay": 43.31,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "cavalier_stand",
+    "period": 4.0,
+    "clock": "time"
+   }
+  }
+ },
+ "machine": {
+  "trebuchet": {
+   "stand": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 61,
+    "ch": 87,
+    "ss": 2,
+    "ax": 30.12,
+    "ay": 69.68,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "trebuchet_stand",
+    "period": 4.0,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 61,
+    "ch": 87,
+    "ss": 2,
+    "ax": 30.12,
+    "ay": 69.68,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "trebuchet_walk",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "attack": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 72,
+    "ch": 97,
+    "ss": 2,
+    "ax": 35.7,
+    "ay": 80.12,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "trebuchet_attack",
+    "period": 2.2,
+    "clock": "anim"
+   }
+  },
+  "galley": {
+   "stand": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 105,
+    "ch": 76,
+    "ss": 2,
+    "ax": 52.33,
+    "ay": 43.25,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "galley_stand",
+    "period": 4.5,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 105,
+    "ch": 77,
+    "ss": 2,
+    "ax": 52.46,
+    "ay": 44.03,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "galley_walk",
+    "period": 2.2,
+    "clock": "anim"
+   },
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 106,
+    "ch": 78,
+    "ss": 2,
+    "ax": 52.41,
+    "ay": 45.25,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "galley_attack",
+    "period": 1.8,
+    "clock": "anim"
+   }
+  },
+  "ram": {
+   "stand": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 65,
+    "ch": 58,
+    "ss": 2,
+    "ax": 32.26,
+    "ay": 43.81,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "ram_stand",
+    "period": 4.0,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 66,
+    "ch": 59,
+    "ss": 2,
+    "ax": 32.52,
+    "ay": 44.23,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "ram_walk",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "attack": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 73,
+    "ch": 59,
+    "ss": 2,
+    "ax": 36.37,
+    "ay": 44.45,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "ram_attack",
+    "period": 2.2,
+    "clock": "anim"
+   }
+  },
+  "mangonel": {
+   "stand": {
+    "cols": 8,
+    "rows": 2,
+    "cw": 53,
+    "ch": 49,
+    "ss": 2,
+    "ax": 26.13,
+    "ay": 29.43,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "mangonel_stand",
+    "period": 4.0,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 53,
+    "ch": 49,
+    "ss": 2,
+    "ax": 26.13,
+    "ay": 29.43,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "mangonel_walk",
+    "period": 1.0,
+    "clock": "anim"
+   },
+   "attack": {
+    "cols": 16,
+    "rows": 2,
+    "cw": 53,
+    "ch": 54,
+    "ss": 2,
+    "ax": 26.13,
+    "ay": 34.13,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "mangonel_attack",
+    "period": 2.2,
+    "clock": "anim"
+   }
+  },
+  "fishingboat": {
+   "stand": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 65,
+    "ch": 55,
+    "ss": 2,
+    "ax": 32.01,
+    "ay": 32.57,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "fishingboat_stand",
+    "period": 4.5,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 64,
+    "ch": 56,
+    "ss": 2,
+    "ax": 32.16,
+    "ay": 33.23,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "fishingboat_walk",
+    "period": 2.2,
+    "clock": "anim"
+   }
+  },
+  "transport": {
+   "stand": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 88,
+    "ch": 71,
+    "ss": 2,
+    "ax": 43.77,
+    "ay": 42.21,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "transport_stand",
+    "period": 4.5,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 88,
+    "ch": 72,
+    "ss": 2,
+    "ax": 43.92,
+    "ay": 42.91,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "transport_walk",
+    "period": 2.2,
+    "clock": "anim"
+   }
+  },
+  "tradeship": {
+   "stand": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 95,
+    "ch": 79,
+    "ss": 2,
+    "ax": 47.36,
+    "ay": 47.24,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "tradeship_stand",
+    "period": 4.5,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 95,
+    "ch": 80,
+    "ss": 2,
+    "ax": 47.5,
+    "ay": 47.97,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "tradeship_walk",
+    "period": 2.2,
+    "clock": "anim"
+   }
+  },
+  "cog": {
+   "stand": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 100,
+    "ch": 85,
+    "ss": 2,
+    "ax": 49.96,
+    "ay": 51.25,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "cog_stand",
+    "period": 4.5,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 100,
+    "ch": 86,
+    "ss": 2,
+    "ax": 50.1,
+    "ay": 51.91,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "cog_walk",
+    "period": 2.2,
+    "clock": "anim"
+   },
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 101,
+    "ch": 87,
+    "ss": 2,
+    "ax": 50.05,
+    "ay": 53.01,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "cog_attack",
+    "period": 1.8,
+    "clock": "anim"
+   }
+  },
+  "warGalley": {
+   "stand": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 114,
+    "ch": 82,
+    "ss": 2,
+    "ax": 56.98,
+    "ay": 46.68,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "warGalley_stand",
+    "period": 4.5,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 114,
+    "ch": 83,
+    "ss": 2,
+    "ax": 57.12,
+    "ay": 47.46,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "warGalley_walk",
+    "period": 2.2,
+    "clock": "anim"
+   },
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 115,
+    "ch": 84,
+    "ss": 2,
+    "ax": 57.07,
+    "ay": 48.7,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "warGalley_attack",
+    "period": 1.8,
+    "clock": "anim"
+   }
+  },
+  "frigate": {
+   "stand": {
+    "cols": 10,
+    "rows": 2,
+    "cw": 127,
+    "ch": 100,
+    "ss": 2,
+    "ax": 63.5,
+    "ay": 58.85,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "frigate_stand",
+    "period": 4.5,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 2,
+    "cw": 127,
+    "ch": 101,
+    "ss": 2,
+    "ax": 63.64,
+    "ay": 59.53,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "frigate_walk",
+    "period": 2.2,
+    "clock": "anim"
+   },
+   "attack": {
+    "cols": 14,
+    "rows": 2,
+    "cw": 128,
+    "ch": 102,
+    "ss": 2,
+    "ax": 63.59,
+    "ay": 60.71,
+    "facings": [
+     "r",
+     "l"
+    ],
+    "sheet": "frigate_attack",
+    "period": 1.8,
+    "clock": "anim"
+   }
+  }
+ },
+ "prop": {
+  "tree": {
+   "cols": 5,
+   "rows": 2,
+   "cw": 38,
+   "ch": 82,
+   "ss": 2,
+   "ax": 18.7,
+   "ay": 73.04,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_tree",
+   "variants": 5
+  },
+  "berry": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 23,
+   "ch": 24,
+   "ss": 2,
+   "ax": 11.09,
+   "ay": 16.57,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_berry",
+   "variants": 4
+  },
+  "goldore": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 43,
+   "ch": 34,
+   "ss": 2,
+   "ax": 18.48,
+   "ay": 20.36,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_goldore",
+   "variants": 4
+  },
+  "treeleaf": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 65,
+   "ch": 82,
+   "ss": 2,
+   "ax": 32.88,
+   "ay": 72.24,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_treeleaf",
+   "variants": 4
+  },
+  "stone": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 42,
+   "ch": 36,
+   "ss": 2,
+   "ax": 18.94,
+   "ay": 22.37,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_stone",
+   "variants": 4
+  },
+  "clay": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 63,
+   "ch": 48,
+   "ss": 2,
+   "ax": 31.16,
+   "ay": 30.88,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_clay",
+   "variants": 4
+  },
+  "sand": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 64,
+   "ch": 50,
+   "ss": 2,
+   "ax": 31.62,
+   "ay": 31.73,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_sand",
+   "variants": 4
+  },
+  "coal": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 43,
+   "ch": 37,
+   "ss": 2,
+   "ax": 20.69,
+   "ay": 22.69,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_coal",
+   "variants": 4
+  },
+  "ironore": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 42,
+   "ch": 36,
+   "ss": 2,
+   "ax": 18.94,
+   "ay": 22.01,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_ironore",
+   "variants": 4
+  },
+  "copperore": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 43,
+   "ch": 37,
+   "ss": 2,
+   "ax": 18.71,
+   "ay": 23.19,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_copperore",
+   "variants": 4
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "w": 128,
+ "h": 64,
+ "ss": 4,
+ "names": [
+  "grass",
+  "grass2",
+  "dirt",
+  "water",
+  "sand"
+ ],
+ "terrains": [
+  {
+   "name": "grass",
+   "frames": 1,
+   "period": 0
+  },
+  {
+   "name": "grass2",
+   "frames": 1,
+   "period": 0
+  },
+  {
+   "name": "dirt",
+   "frames": 1,
+   "period": 0
+  },
+  {
+   "name": "water",
+   "frames": 8,
+   "period": 2.6
+  },
+  {
+   "name": "sand",
+   "frames": 1,
+   "period": 0
+  }
+ ]
+}
