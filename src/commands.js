@@ -30,6 +30,7 @@ const CMD = {
   RESIGN: 'rq',
   ROAD: 'rd',
   WORKERS: 'wk',
+  SPAWN_RESIDENT: 'sv',
 };
 
 // --- helpers ---------------------------------------------------------------
@@ -256,6 +257,20 @@ function executeCommand(cmd) {
       // `d` is a delta, `n` an absolute count; both are clamped in setWorkers
       const target = cmd.n !== undefined ? cmd.n : (b.workers || 0) + (cmd.d || 0);
       setWorkers(b, target);
+      break;
+    }
+
+    // One button, two sources: the player pulls a grown resident off the
+    // housing headroom by hand -- never spawned automatically by a tick, or
+    // "created at the town centre" (see todo_worker_ai.md) would be a lie
+    // the player never gets to see. Once that headroom is empty the same
+    // button falls back to the old paid, timed training queue, exactly as
+    // it did before this existed.
+    case CMD.SPAWN_RESIDENT: {
+      const b = ownedBuilding(cmd);
+      if (!b || !b.complete || !b.def.trains || b.def.trains.indexOf('villager') < 0) break;
+      if (spawnResident(player)) break;
+      queueUnit(b, 'villager');
       break;
     }
 

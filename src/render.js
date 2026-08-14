@@ -643,6 +643,20 @@ const STYLE_OVERRIDE = {
 // on top of them produced a giant white cross over the mill.
 const LIVE_PROPS = ['smoke', 'steam', 'goldGlint'];
 
+// Animated layers whose frames show a person actually doing the job (the
+// miller hauling sacks, the smith at the anvil, ...) rather than a machine
+// running on its own (sails in the wind, a bell, a portcullis). Named by the
+// same layer names tools/blender_buildings.py's ANIM dict renders them under,
+// which is why the list stays flat instead of per building. When a workshop
+// has no one staffing it, these freeze on `drawBuildingSprite` -- an unstaffed
+// mill still creaks in the wind, but no miller is there to haul sacks.
+const PERSON_LAYERS = new Set([
+  'miller', 'clerk', 'smith', 'sawyer', 'cutter', 'herbal', 'butcher',
+  'mender', 'reaper', 'baker', 'trader', 'collier', 'digger', 'potter',
+  'moulder', 'smelter', 'tanner', 'shepherd', 'visitor', 'grinder',
+  'archer', 'drill',
+]);
+
 const _styleCache = {};
 function styleFor(type) {
   let st = _styleCache[type];
@@ -888,7 +902,9 @@ function villagerCell(u, p, s, dx, resting) {
   let set = null;
   for (let a = (G.players[u.owner].age | 0); a >= 0 && !set; a--) set = byAge[a];
   const move = villagerMove(u, resting);
-  const info = set && set[move];
+  // No dedicated sheet for workshop labour yet -- the hammering "build" swing
+  // reads as generic work until real per-job art exists (see todo_worker_ai.md).
+  const info = (set && set[move]) || (move === 'work' && set && set.build);
   const key = info && info.sheet;
   const base = key && sheetImage(key);
   if (!base || !base.complete || !base.naturalWidth) return null;
@@ -990,7 +1006,9 @@ function drawBuildingSprite(ctx, b, g) {
   } else {
     ctx.drawImage(img, x, y, w, h);
     // sails turning, a miller hauling sacks -- only on a finished building
+    const unstaffed = !!b.def.workers && !b.workers;
     for (const layer of info.anim || []) {
+      if (unstaffed && PERSON_LAYERS.has(layer.name)) continue;   // no one home
       const f = animFrame(b, layer);
       if (f) ctx.drawImage(f, x, y, w, h);
     }
@@ -1656,6 +1674,7 @@ function drawOccludedUnits(ctx) {
 
   for (const u of G.units) {
     if (u.dead) continue;
+    if (u.act === 'work') continue;    // inside the building, nothing to outline
     if (u.owner !== G.humanId && !G.revealAll && !G.viewFog.isVisible(Math.floor(u.x), Math.floor(u.y))) continue;
     const p = toScreen(u.x, u.y);
     // sized off the sheet where there is one: a frigate is nothing like a
@@ -1903,6 +1922,10 @@ function render(dt) {
   }
   for (const u of G.units) {
     if (u.dead) continue;
+    // A worker who has reached his post is inside the building, not standing
+    // next to it -- `u.act` only becomes 'work' once the walk there is done
+    // (see the 'work' case in updateUnit), so this is exactly "arrived".
+    if (u.act === 'work') continue;
     if (u.x < b.x0 - 2 || u.x > b.x1 + 2 || u.y < b.y0 - 2 || u.y > b.y1 + 2) continue;
     if (u.owner !== G.humanId && !seen(u.x, u.y)) continue;
     list.push({ d: u.x + u.y, e: u, t: 2 });

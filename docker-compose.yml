@@ -1,0 +1,9 @@
+services:
+  game:
+    build: .
+    image: age-of-kingdoms
+    ports:
+      - "${PORT:-8130}:8130"
+    environment:
+      PORT: 8130
+    restart: unless-stopped

@@ -633,6 +633,22 @@ Der Server braucht nichts außer Node ≥ 18 und `ws`. Hinter einem Reverse Prox
 muss der WebSocket-Upgrade auf dieselbe Adresse durchgereicht werden — der Client
 verbindet sich auf `location.host`, unter HTTPS automatisch per `wss://`.
 
+### Docker
+
+```bash
+docker compose up --build        # baut und startet auf http://localhost:8130
+PORT=9000 docker compose up      # anderer Port auf dem Host
+```
+
+Das `Dockerfile` ist zweistufig: die erste Stufe lässt `build.js` laufen, die
+zweite bekommt nur `public/`, `server/` und `node_modules` — Blender und die
+Render-Skripte sind reine Entwicklungswerkzeuge und bleiben draußen.
+
+Gebaut wird aus dem Arbeitsverzeichnis, nicht aus einem frischen Checkout:
+`assets/buildings/` und `build/webp/` stehen in `.gitignore`, müssen also lokal
+schon da sein. Ist `build/webp/` leer oder fehlt es, gehen die PNGs raus statt
+der WebP-Zwillinge — ein `mkdir build/webp` reicht dann, damit der Build durchläuft.
+
 ### Was noch offen ist
 
 - **Wiederverbinden** nach Verbindungsabbruch gibt es nicht: wer rausfliegt,

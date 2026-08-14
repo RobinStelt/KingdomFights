@@ -167,11 +167,28 @@ side against the reference from step 1, and then look at it in the browser at
 a couple of zoom levels. Every proportion error in this project survived the
 sheet and died at the preview. Checklist in the browser:
 
+- **Name every object in the sprite.** Point at each thing and say what it is.
+  Anything you cannot name is noise, and the player will not name it either.
+  This is the test the archery range failed: two green domes that were meant
+  to be turf butts, an unidentifiable rack, and a bench — only the bench read.
 - Does the door read? Is it on a visible face?
-- Does it sit on its tiles, or float / sink?
+- Does it sit on its tiles, or float / sink? Does every roof actually *touch*
+  its walls or posts? A floating roof is invisible in the code and obvious in
+  the render — check it in the viewport, not by reasoning about z-values.
 - Do the moving layers line up with the body, and does the loop close?
 - Next to its neighbours, is it obviously *this* building, not a generic shed
   wearing its texture?
+- Is there a composition, or objects scattered on an oversized ground plane
+  with dead space between them? Related things belong near each other along
+  the visible diagonal, connected by what the place actually does — a worn
+  path, a work line, a fence.
+
+**Check it at in-game size, not just at 4x.** Downscale the body PNG to the
+manifest's `sw`/`sh` and look at *that*. An object that only reads zoomed in
+does not exist in the game. Small, low-contrast detail is worse than no
+detail: prefer fewer, larger, high-contrast shapes, and give each object a
+tone that separates it from whatever is behind it. One instantly-readable
+detail (arrows stuck in a butt, a curved bow on a rack) beats five vague ones.
 
 If anything on the checklist fails, fix it and re-render — do not ship a
 render you have a doubt about. `manifest.json` carries `apex` as **pixels
@@ -186,6 +203,9 @@ this is the only part that re-enters the parent's context:
 
 - Per building: the research finding that changed the model, the mistake
   caught in the preview, and what is still generic.
+- Per building, **one line naming every object in the sprite**, so the user
+  can check that list against what they actually see. If you cannot write
+  that list, the building is not done.
 - Confirm each building in the batch was seen in the browser — do not claim a
   batch is done without having seen it.
 - Test/build status (pass/fail, and why if fail).
