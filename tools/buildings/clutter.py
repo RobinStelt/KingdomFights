@@ -216,7 +216,10 @@ CLUTTER = {
     'grainfarm':     [C_hay, C_cart],
     'stable':        [C_hay, C_bucket],
     'barracks':      [C_toolrack, C_bench],
-    'archery':       [C_toolrack, C_bench],
+    # archery brings its own furniture (bow rack, bench, bales, arrow sheaf) and
+    # places it along the shooting lane; the generic toolrack/bench landed in
+    # the middle of it and read as an unidentifiable pale box.
+    'archery':       [],
     'siegeworkshop': [C_logpile, C_toolrack],
     'castle':        [C_crates, C_toolrack],
     'fortress':      [C_crates, C_toolrack],
