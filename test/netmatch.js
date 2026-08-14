@@ -19,8 +19,15 @@ const WebSocket = require('ws');
 
 const root = path.join(__dirname, '..');
 const PORT = process.env.PORT || 8123;
-const SRC = ['utils.js', 'content_res.js', 'content_build.js', 'content_unit.js', 'world.js',
-  'entities.js', 'production.js', 'commands.js', 'ai.js'];
+const SRC = ['utils.js', 'content_res.js',
+  'content_build_core.js', 'content_build_infra.js', 'content_build_housing.js',
+  'content_build_food.js', 'content_build_raw.js', 'content_build_craft.js',
+  'content_build_water.js', 'content_build_culture.js', 'content_build_military.js',
+  'content_unit.js', 'world.js',
+  'entities_core.js', 'entities_player.js', 'entities_stats.js', 'entities_spawn.js',
+  'entities_movement.js', 'entities_gather.js', 'entities_build.js', 'entities_combat.js',
+  'entities_unit.js', 'entities_building.js', 'entities_research.js',
+  'production.js', 'commands.js', 'ai.js'];
 const TICKS_PER_TURN = 3;
 const TICK_DT = 0.05;
 

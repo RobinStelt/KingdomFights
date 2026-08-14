@@ -15,7 +15,11 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ Math, JSON, console });
-for (const f of ['utils.js', 'content_res.js', 'content_build.js', 'content_unit.js']) {
+for (const f of ['utils.js', 'content_res.js',
+  'content_build_core.js', 'content_build_infra.js', 'content_build_housing.js',
+  'content_build_food.js', 'content_build_raw.js', 'content_build_craft.js',
+  'content_build_water.js', 'content_build_culture.js', 'content_build_military.js',
+  'content_unit.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, 'src', f), 'utf8'), ctx, { filename: f });
 }
 const C = vm.runInContext(

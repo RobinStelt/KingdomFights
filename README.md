@@ -539,7 +539,7 @@ Treiber — der Netzcode-Pfad wird also in jeder Partie mitgetestet, nicht nur o
 Lockstep verlangt bitgenau identische Simulationen. IEEE-754 garantiert das für
 `+ - * /` und `sqrt`, **nicht** aber für `Math.hypot`, `pow`, `sin`, `cos` oder
 `atan2` — die sind implementierungsabhängig und driften zwischen Engines. Deshalb
-gilt in `src/utils.js`, `world.js`, `entities.js`, `ai.js`, `commands.js` und im
+gilt in `src/utils.js`, `world.js`, `entities_*.js`, `ai.js`, `commands.js` und im
 `simTick` von `game.js`:
 
 - kein `Math.random()` — jede Zufallsentscheidung zieht aus `G.rng`, dem aus dem
@@ -607,13 +607,13 @@ Frame-Killer entschärft haben (25 Simulationsminuten fielen von ~200 s auf ~10 
 | `src/utils.js` | Mathe, seedbarer RNG, A\* mit Knotenbudget, Isometrie, Determinismus-Helfer |
 | `src/data.js` | Zeitalter, Einheiten, Gebäude, Technologien, Rohstoffvorkommen |
 | `src/world.js` | Kartengrid, Kartengenerator, Belegung, Nebel des Krieges |
-| `src/entities.js` | Bewegung, Sammeln, Bau, Kampf, Warteschlangen |
+| `src/entities_*.js` | Bewegung, Sammeln, Bau, Kampf, Warteschlangen — nach Zuständigkeit aufgeteilt: `entities_core` (Geometrie, Spatial-Hash), `entities_player` (Ressourcen, Bevölkerung), `entities_stats` (Kampfwerte, Schaden), `entities_spawn`, `entities_movement`, `entities_gather`, `entities_build`, `entities_combat`, `entities_unit`, `entities_building`, `entities_research` |
 | `src/commands.js` | Befehlstypen und ihre Ausführung — der einzige Weg, Zustand zu ändern |
 | `src/net.js` | Lockstep-Client: Turn-Gating, Befehlsversand, Zustands-Hash |
 | `src/ai.js` | KI-Gegner |
-| `src/render.js` | Isometrischer Renderer, Minimap |
+| `src/render_*.js` | Isometrischer Renderer, Minimap — nach Zuständigkeit aufgeteilt: `render_core` (Kamera/Projektion), `render_ground`, `render_wildlife`, `render_sprites` (Atlanten/Zell-Lookup), `render_build` (Gebäude-Look-Tabelle), `render_props_*` (Requisiten je Bereich: generic/culture/industry/extraction/farm/harbor/military), `render_scene_buildings`, `render_units`, `render_occlusion`, `render_fx`, `render_scene` (Haupt-Loop), `render_minimap` |
 | `src/input.js` | Maus, Tastatur, Auswahl — erzeugt Befehle, ändert nie Zustand |
-| `src/ui.js` | Rohstoffleiste, Auswahlpanel, Befehlskarte |
+| `src/ui_*.js` | Rohstoffleiste, Auswahlpanel, Befehlskarte — nach Zuständigkeit aufgeteilt: `ui_core` (Zustand, Tooltips, Toasts), `ui_topbar`, `ui_scoreboard`, `ui_selection`, `ui_commands` (Befehlskarte + Warteschlange), `ui_panels` (Lager + Baum) |
 | `src/save.js` | Spielstände: serialisieren, laden, `localStorage`, Datei-Export |
 | `src/menu.js` | Startbildschirm, Online-Lobby, Netzwerkanzeige |
 | `src/game.js` | Spielzustand, Partie-Setup, feste Zeitschleife, Siegbedingung |

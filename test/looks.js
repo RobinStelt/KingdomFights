@@ -15,14 +15,22 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ Math, JSON, console, G: { time: 0 }, Cam: { zoom: 1 } });
-for (const f of ['utils.js', 'content_res.js', 'content_build.js', 'content_unit.js']) {
+for (const f of ['utils.js', 'content_res.js',
+  'content_build_core.js', 'content_build_infra.js', 'content_build_housing.js',
+  'content_build_food.js', 'content_build_raw.js', 'content_build_craft.js',
+  'content_build_water.js', 'content_build_culture.js', 'content_build_military.js',
+  'content_unit.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, 'src', f), 'utf8'), ctx, { filename: f });
 }
 // the look table and the prop library, minus anything that needs a canvas
 const buildSrc = fs.readFileSync(path.join(root, 'src', 'render_build.js'), 'utf8');
 vm.runInContext(buildSrc.slice(0, buildSrc.indexOf('function buildingGeom')), ctx, { filename: 'look' });
-vm.runInContext(fs.readFileSync(path.join(root, 'src', 'render_props.js'), 'utf8')
-  .replace(/^'use strict';$/m, ''), ctx, { filename: 'props' });
+for (const f of ['render_props_core.js', 'render_props_generic.js', 'render_props_culture.js',
+                 'render_props_industry.js', 'render_props_extraction.js', 'render_props_farm.js',
+                 'render_props_harbor.js', 'render_props_military.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'src', f), 'utf8')
+    .replace(/^'use strict';$/m, ''), ctx, { filename: f });
+}
 
 const { BUILDINGS, LOOK, PROPS } = vm.runInContext('({BUILDINGS,LOOK,PROPS})', ctx);
 
