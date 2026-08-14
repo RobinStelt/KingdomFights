@@ -38,6 +38,10 @@ function render(dt) {
   }
   for (const u of G.units) {
     if (u.dead) continue;
+    // A worker who has reached his post is inside the building, not standing
+    // next to it -- `u.act` only becomes 'work' once the walk there is done
+    // (see the 'work' case in updateUnit), so this is exactly "arrived".
+    if (u.act === 'work') continue;
     if (u.x < b.x0 - 2 || u.x > b.x1 + 2 || u.y < b.y0 - 2 || u.y > b.y1 + 2) continue;
     if (u.owner !== G.humanId && !seen(u.x, u.y)) continue;
     list.push({ d: u.x + u.y, e: u, t: 2 });

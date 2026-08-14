@@ -18,6 +18,10 @@ function spawnUnit(type, owner, x, y) {
     cooldown: 0, carrying: null, gatherType: null,
     facing: 0, anim: 0, stuck: 0,
     lastAttacker: null, aggroT: 0,
+    // A "free resident" is population growth made flesh (see spawnResidents in
+    // production.js): it never cost a training order, so it stays outside the
+    // popCap accounting until it takes a job -- see recomputePop.
+    freeResident: false, wanderT: 0,
   };
   G.units.push(u);
   G.unitById.set(u.id, u);
@@ -34,7 +38,7 @@ function spawnBuilding(type, owner, tx, ty, complete) {
     maxHp: def.hp,
     complete: !!complete, buildProgress: complete ? 1 : 0,
     dead: false, queue: [], trainT: 0, research: null,
-    rally: null, garrison: [], cooldown: 0, workers: 0,
+    rally: null, garrison: [], cooldown: 0, workers: 0, workerIds: [],
     food: def.farm ? def.farmFood : 0,
     smoke: 0,
   };
@@ -45,6 +49,25 @@ function spawnBuilding(type, owner, tx, ty, complete) {
   recomputePop(G.players[owner]);
   if (complete) autoStaff(b);
   return b;
+}
+
+// Turns one unit of housing headroom (`p.residentsReady`, kept current in
+// production.js) into an actual body standing at the town centre. Player-
+// initiated only (CMD.SPAWN_RESIDENT) -- population growth by itself just
+// raises the ceiling, it never puts anyone on the map on its own.
+function spawnResident(p) {
+  if ((p.residentsReady || 0) <= 0) return null;
+  const tc = G.buildings.find((b) => !b.dead && b.complete && b.owner === p.id && b.type === 'towncenter')
+          || G.buildings.find((b) => !b.dead && b.complete && b.owner === p.id && b.def.pop);
+  if (!tc) return null;
+  const spot = spawnPointFor(tc);
+  const nu = spawnUnit('villager', p.id, spot.x, spot.y);
+  nu.freeResident = true;
+  // Decremented here, not just left for the next economy tick to recompute --
+  // a caller that spawns several in a row (the AI drains its headroom in one
+  // think) has to see the count drop immediately or it never stops.
+  p.residentsReady = Math.max(0, (p.residentsReady || 0) - 1);
+  return nu;
 }
 
 function removeBuilding(b) {

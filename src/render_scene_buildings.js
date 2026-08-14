@@ -10,6 +10,20 @@
 // on top of them produced a giant white cross over the mill.
 const LIVE_PROPS = ['smoke', 'steam', 'goldGlint'];
 
+// Animated layers whose frames show a person actually doing the job (the
+// miller hauling sacks, the smith at the anvil, ...) rather than a machine
+// running on its own (sails in the wind, a bell, a portcullis). Named by the
+// same layer names tools/blender_buildings.py's ANIM dict renders them under,
+// which is why the list stays flat instead of per building. When a workshop
+// has no one staffing it, these freeze on `drawBuildingSprite` -- an unstaffed
+// mill still creaks in the wind, but no miller is there to haul sacks.
+const PERSON_LAYERS = new Set([
+  'miller', 'clerk', 'smith', 'sawyer', 'cutter', 'herbal', 'butcher',
+  'mender', 'reaper', 'baker', 'trader', 'collier', 'digger', 'potter',
+  'moulder', 'smelter', 'tanner', 'shepherd', 'visitor', 'grinder',
+  'archer', 'drill',
+]);
+
 // The sprite is drawn so its recorded anchor sits on the footprint centre.
 function drawBuildingSprite(ctx, b, g) {
   const info = Sprites.manifest && Sprites.manifest[b.type];
@@ -34,7 +48,9 @@ function drawBuildingSprite(ctx, b, g) {
   } else {
     ctx.drawImage(img, x, y, w, h);
     // sails turning, a miller hauling sacks -- only on a finished building
+    const unstaffed = !!b.def.workers && !b.workers;
     for (const layer of info.anim || []) {
+      if (unstaffed && PERSON_LAYERS.has(layer.name)) continue;   // no one home
       const f = animFrame(b, layer);
       if (f) ctx.drawImage(f, x, y, w, h);
     }

@@ -74,6 +74,7 @@ function buildCommandCard() {
     }
     if (b.def.trains) {
       for (const t of b.def.trains) {
+        if (t === 'villager') continue;   // one button below, not two
         const d = UNITS[t];
         const locked = d.age > p.age;
         cmds.push({
@@ -85,6 +86,33 @@ function buildCommandCard() {
             if (p.pop >= p.popCap) { G.toast('Baue Häuser für mehr Bevölkerung', true); return; }
             if (!canAfford(p, d.cost)) { G.toast('Nicht genug Rohstoffe', true); return; }
             submitCommand({ c: CMD.TRAIN, b: b.id, t });
+          },
+        });
+      }
+      // One "Dorfbewohner" button covers both cases so the player never has
+      // to reason about which of two buttons to click: grown housing
+      // headroom comes out free and instant, and once that runs dry the same
+      // button falls back to the old paid, timed training queue.
+      if (b.def.trains.includes('villager')) {
+        const d = UNITS.villager;
+        const ready = p.residentsReady || 0;
+        const locked = d.age > p.age;
+        cmds.push({
+          icon: d.icon, label: d.short || d.name,
+          tip: ready > 0
+            ? `<b>Dorfbewohner erstellen</b><br>`
+              + `<span style="color:#e8c14a">${ready} bereit</span><br>`
+              + '<span style="opacity:.85">Setzt gewachsenen Wohnraum sofort in einen Bewohner um, der am '
+              + 'Stadtzentrum erscheint und dann Betrieben zugewiesen werden kann. Kostenlos.</span>'
+            : costTooltip(d.name, d.cost, d.desc, locked ? `Benötigt ${AGES[d.age].name}`
+              : `Kein Wohnraum frei -- wird stattdessen ausgebildet. Dauer ${d.buildTime}s`),
+          disabled: locked || (ready <= 0 && (!canAfford(p, d.cost) || p.pop >= p.popCap)),
+          action: () => {
+            if (locked) return;
+            if (p.residentsReady > 0) { submitCommand({ c: CMD.SPAWN_RESIDENT, b: b.id }); return; }
+            if (p.pop >= p.popCap) { G.toast('Baue Häuser für mehr Bevölkerung', true); return; }
+            if (!canAfford(p, d.cost)) { G.toast('Nicht genug Rohstoffe', true); return; }
+            submitCommand({ c: CMD.SPAWN_RESIDENT, b: b.id });
           },
         });
       }

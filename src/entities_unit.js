@@ -70,6 +70,21 @@ function updateUnit(u, dt) {
       break;
     }
 
+    // A free resident sent to staff a workshop: walk to the door and stand
+    // there. Production itself is untouched -- `production.js` already
+    // scales output by `b.workers / def.workers`; this is what makes that
+    // number a person instead of a slider.
+    case 'work': {
+      const b = getEntity(o.target, 'building');
+      if (!b || !b.def.workers) { u.order = { type: 'idle' }; break; }
+      if (approach(u, b.cx, b.cy, Math.max(b.w, b.h) / 2 + 0.6, dt)) {
+        u.path = null;
+        u.facing = Math.atan2(b.cy - u.y, b.cx - u.x);
+        u.act = 'work';
+      }
+      break;
+    }
+
     case 'garrison': {
       const b = getEntity(o.target, 'building');
       if (!b || !b.def.garrison) { u.order = { type: 'idle' }; break; }
@@ -95,10 +110,39 @@ function updateUnit(u, dt) {
         if (enemy && enemy.kind === 'unit') { u.order = { type: 'attack', target: enemy.id, tkind: 'unit' }; }
       } else if (u.type === 'villager' && u.aggroT > 0 && u.lastAttacker && !u.lastAttacker.dead) {
         u.order = { type: 'flee', target: u.lastAttacker.id, tkind: 'unit' };
+      } else if (u.freeResident) {
+        idleWander(u, dt);
       }
       break;
   }
   separate(u);
+}
+
+// Unassigned residents loiter near home instead of standing like a post --
+// a short walk to a random nearby point, a pause, then another. Order stays
+// 'idle' throughout (only `u.path` moves them) so a wandering resident still
+// reads as idle everywhere else -- recomputePop's free-resident exemption in
+// particular, which would otherwise flicker every time someone took a stroll.
+function idleWander(u, dt) {
+  if (u.path) { followPath(u, dt); return; }
+  u.wanderT -= dt;
+  if (u.wanderT > 0) return;
+  u.wanderT = 5 + G.rng() * 8;
+  // Pick a random building of the player's own, not always the town centre --
+  // a crowd of forty pinned to one door is exactly the traffic jam this was
+  // meant to avoid. Ranging further out (3-12 tiles) than a house's own
+  // footprint spreads people across the whole town instead of stacking them
+  // on its threshold; `separate()` (see updateUnit) still nudges anyone who
+  // ends up shoulder to shoulder apart.
+  const mine = [];
+  for (const b of G.buildings) {
+    if (!b.dead && b.complete && b.owner === u.owner && !b.def.walkable) mine.push(b);
+  }
+  const home = mine.length ? mine[Math.floor(G.rng() * mine.length)]
+    : (nearestOwnBuilding(u, 'towncenter') || nearestOwnBuilding(u));
+  if (!home) return;
+  const ang = G.rng() * Math.PI * 2, r = 3 + G.rng() * 9;
+  issueMove(u, home.cx + Math.cos(ang) * r, home.cy + Math.sin(ang) * r, { near: 0.3 });
 }
 
 function nearestOwnBuilding(u, type) {

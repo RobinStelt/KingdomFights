@@ -33,7 +33,11 @@ b('gate', 'military', 3, [2, 2], 1100, 20, { stone: 40, planks: 20 }, {
   needs: ['stonewall'],
   desc: 'Lässt eigene Einheiten durch die Mauer.',
 });
-b('archery', 'military', 3, [3, 3], 1200, 50, { planks: 70, wood: 50 }, {
+// Vier Kacheln statt drei: der Schiessplatz ist kein Werkstattgebaeude, sondern
+// eine Schiessbahn -- Schuetzenstand am einen Ende, Schiesshuegel am anderen.
+// Auf 3x3 ragten die Huegel ueber die Grundflaeche hinaus und der Bogenschuetze
+// hatte keinen Platz zwischen Standlinie und Ziel.
+b('archery', 'military', 3, [4, 4], 1200, 50, { planks: 70, wood: 50 }, {
   name: 'Schießplatz', short: 'Schießpl.', icon: 'A', workers: 2,
   trains: ['archer', 'skirmisher', 'crossbow'],
   desc: 'Bildet Bogenschützen aus.',

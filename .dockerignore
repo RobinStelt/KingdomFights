@@ -1,0 +1,13 @@
+.git
+.claude
+node_modules
+public
+build/preview
+test
+tools
+*.md
+!README.md
+.env
+Dockerfile
+.dockerignore
+docker-compose.yml

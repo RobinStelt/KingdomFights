@@ -62,6 +62,7 @@ function drawOccludedUnits(ctx) {
 
   for (const u of G.units) {
     if (u.dead) continue;
+    if (u.act === 'work') continue;    // inside the building, nothing to outline
     if (u.owner !== G.humanId && !G.revealAll && !G.viewFog.isVisible(Math.floor(u.x), Math.floor(u.y))) continue;
     const p = toScreen(u.x, u.y);
     // sized off the sheet where there is one: a frigate is nothing like a

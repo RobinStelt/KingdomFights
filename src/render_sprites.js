@@ -215,7 +215,9 @@ function villagerCell(u, p, s, dx, resting) {
   let set = null;
   for (let a = (G.players[u.owner].age | 0); a >= 0 && !set; a--) set = byAge[a];
   const move = villagerMove(u, resting);
-  const info = set && set[move];
+  // No dedicated sheet for workshop labour yet -- the hammering "build" swing
+  // reads as generic work until real per-job art exists (see todo_worker_ai.md).
+  const info = (set && set[move]) || (move === 'work' && set && set.build);
   const key = info && info.sheet;
   const base = key && sheetImage(key);
   if (!base || !base.complete || !base.naturalWidth) return null;

@@ -45,6 +45,7 @@ function resTip(key, label) {
          + `<span style="color:#e8c14a">${p.pop} von ${p.popCap} vergeben · ${p.workersFree} frei</span><br>`
          + `<span style="opacity:.85">`
          + `${p.unitPop || 0} in Einheiten · ${p.workersUsed || 0} in Betrieben<br>`
+         + (p.residentsReady > 0 ? `${p.residentsReady} bereit, am Stadtzentrum erstellt zu werden<br>` : '')
          + `${cls || 'Noch keine Wohnhäuser besetzt.'}<br>`
          + `Zufriedenheit ${Math.round(p.happiness)} %. `
          + `Es gibt nur eine Bevölkerung: wer in einer Werkstatt steht, kann nicht zugleich Soldat sein. `

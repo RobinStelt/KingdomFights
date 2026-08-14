@@ -141,7 +141,9 @@ function aiTryBuild(ai, type, vills, atx, aty) {
 
   let builder = null, bd2 = Infinity;
   for (const v of vills) {
-    if (v.order.type === 'build') continue;
+    // Idle residents may pitch in, but not ones already staffing a workshop --
+    // otherwise every build order strips a bakery to build the next house.
+    if (v.order.type === 'build' || v.order.type === 'work') continue;
     const d = U.dist(v.x, v.y, spot.x, spot.y);
     if (d < bd2) { bd2 = d; builder = v; }
   }
@@ -177,6 +179,11 @@ function aiUpdate(ai, dt) {
   p.passive = p.age < ai.diff.firstAttackAge;
 
   aiManageVillagers(ai, vills);
+
+  // The human player has a button for this (CMD.SPAWN_RESIDENT); the bot just
+  // takes every free resident the instant it has one, or every workshop would
+  // sit unstaffed forever -- setWorkers only ever hires from this pool.
+  if (tc) while (spawnResident(p)) { /* drain residentsReady */ }
 
   const villTarget = ai.diff.villTarget[p.age];
   if (tc && vills.length < villTarget && tc.queue.length < 2 && p.pop < p.popCap) {
@@ -357,6 +364,10 @@ function aiManageVillagers(ai, vills) {
   for (const r of WANT) counts[r] = 0;
 
   for (const v of vills) {
+    // Free residents are the workshop-staffing pool (see aiStaffBuildings) --
+    // pulling them into gathering here would fight setWorkers over the same
+    // people every think tick.
+    if (v.freeResident) continue;
     if (v.order.type === 'gather') counts[v.gatherType] = (counts[v.gatherType] || 0) + 1;
     else if (v.order.type !== 'build' && v.order.type !== 'repair') idle.push(v);
   }

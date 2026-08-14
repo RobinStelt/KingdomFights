@@ -162,6 +162,19 @@ function updateEconomy(dt) {
     }
   }
 
+  // --- pass 1b: population growth headroom ---------------------------------
+  // `p.residents` above is capacity a house has grown into; `residentsReady`
+  // is how much of that is not yet a body on the map. Turning it into one is
+  // the player's call (the "Dorfbewohner erstellen" button on the town
+  // centre, CMD.SPAWN_RESIDENT in commands.js) -- a tick never spawns one on
+  // its own, or "created at the town centre" would just be scenery.
+  for (const p of G.players) {
+    if (p.defeated) { p.residentsReady = 0; continue; }
+    let have = 0;
+    for (const u of G.units) if (!u.dead && u.owner === p.id && u.freeResident) have++;
+    p.residentsReady = Math.max(0, Math.floor(p.residents) - have);
+  }
+
   // --- pass 2: population needs, satisfaction, taxes ----------------------
   for (const p of G.players) {
     let satisfiedTotal = 0, weightTotal = 0, taxIncome = 0;
@@ -234,14 +247,16 @@ function updateEconomy(dt) {
   // Workshops are staffed by hand (see setWorkers); here we only total it up.
   // A partly staffed workshop runs proportionally slower rather than stopping,
   // so pulling one person out of a bakery is a decision, not a catastrophe.
+  // `syncWorkerIds` also catches a worker who died or got a direct order
+  // elsewhere, so `b.workers` never drifts from who is actually standing there.
   for (const p of G.players) { p.workersUsed = 0; p.unitPop = p.unitPop || 0; }
   for (const b of G.buildings) {
     if (b.dead || !b.complete) continue;
     const need = b.def.workers || 0;
     if (need <= 0) { b.staffed = true; continue; }
     const p = G.players[b.owner];
-    if (b.workers === undefined) b.workers = 0;
-    if (b.workers > need) b.workers = need;
+    syncWorkerIds(b);
+    while (b.workerIds.length > need) releaseWorker(b);
     p.workersUsed += b.workers;
     b.staffed = b.workers > 0;
   }
