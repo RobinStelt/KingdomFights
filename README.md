@@ -539,7 +539,7 @@ Treiber — der Netzcode-Pfad wird also in jeder Partie mitgetestet, nicht nur o
 Lockstep verlangt bitgenau identische Simulationen. IEEE-754 garantiert das für
 `+ - * /` und `sqrt`, **nicht** aber für `Math.hypot`, `pow`, `sin`, `cos` oder
 `atan2` — die sind implementierungsabhängig und driften zwischen Engines. Deshalb
-gilt in `src/utils.js`, `world.js`, `entities.js`, `ai.js`, `commands.js` und im
+gilt in `src/utils.js`, `world.js`, `entities_*.js`, `ai.js`, `commands.js` und im
 `simTick` von `game.js`:
 
 - kein `Math.random()` — jede Zufallsentscheidung zieht aus `G.rng`, dem aus dem
@@ -607,7 +607,7 @@ Frame-Killer entschärft haben (25 Simulationsminuten fielen von ~200 s auf ~10 
 | `src/utils.js` | Mathe, seedbarer RNG, A\* mit Knotenbudget, Isometrie, Determinismus-Helfer |
 | `src/data.js` | Zeitalter, Einheiten, Gebäude, Technologien, Rohstoffvorkommen |
 | `src/world.js` | Kartengrid, Kartengenerator, Belegung, Nebel des Krieges |
-| `src/entities.js` | Bewegung, Sammeln, Bau, Kampf, Warteschlangen |
+| `src/entities_*.js` | Bewegung, Sammeln, Bau, Kampf, Warteschlangen — nach Zuständigkeit aufgeteilt: `entities_core` (Geometrie, Spatial-Hash), `entities_player` (Ressourcen, Bevölkerung), `entities_stats` (Kampfwerte, Schaden), `entities_spawn`, `entities_movement`, `entities_gather`, `entities_build`, `entities_combat`, `entities_unit`, `entities_building`, `entities_research` |
 | `src/commands.js` | Befehlstypen und ihre Ausführung — der einzige Weg, Zustand zu ändern |
 | `src/net.js` | Lockstep-Client: Turn-Gating, Befehlsversand, Zustands-Hash |
 | `src/ai.js` | KI-Gegner |

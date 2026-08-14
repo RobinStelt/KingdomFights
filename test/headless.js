@@ -15,7 +15,10 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const SRC = ['utils.js', 'content_res.js', 'content_build.js', 'content_unit.js', 'world.js',
-  'entities.js', 'production.js', 'commands.js', 'ai.js'];
+  'entities_core.js', 'entities_player.js', 'entities_stats.js', 'entities_spawn.js',
+  'entities_movement.js', 'entities_gather.js', 'entities_build.js', 'entities_combat.js',
+  'entities_unit.js', 'entities_building.js', 'entities_research.js',
+  'production.js', 'commands.js', 'ai.js'];
 const hrnow = () => Number(process.hrtime.bigint()) / 1e6;
 
 const ctx = vm.createContext({
