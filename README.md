@@ -611,7 +611,7 @@ Frame-Killer entschärft haben (25 Simulationsminuten fielen von ~200 s auf ~10 
 | `src/commands.js` | Befehlstypen und ihre Ausführung — der einzige Weg, Zustand zu ändern |
 | `src/net.js` | Lockstep-Client: Turn-Gating, Befehlsversand, Zustands-Hash |
 | `src/ai.js` | KI-Gegner |
-| `src/render.js` | Isometrischer Renderer, Minimap |
+| `src/render_*.js` | Isometrischer Renderer, Minimap — nach Zuständigkeit aufgeteilt: `render_core` (Kamera/Projektion), `render_ground`, `render_wildlife`, `render_sprites` (Atlanten/Zell-Lookup), `render_build`/`render_props` (Gebäude-Look), `render_scene_buildings`, `render_units`, `render_occlusion`, `render_fx`, `render_scene` (Haupt-Loop), `render_minimap` |
 | `src/input.js` | Maus, Tastatur, Auswahl — erzeugt Befehle, ändert nie Zustand |
 | `src/ui.js` | Rohstoffleiste, Auswahlpanel, Befehlskarte |
 | `src/save.js` | Spielstände: serialisieren, laden, `localStorage`, Datei-Export |

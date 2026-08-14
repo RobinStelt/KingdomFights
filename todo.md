@@ -23,16 +23,16 @@ Home-Bildschirm hinzufügen".
 
 ## Warum Service Worker hier besonders gut passt
 
-Der Loader in `src/render.js:670` baut Pfade nach Konvention:
+Der Loader in `src/render_sprites.js` baut Pfade nach Konvention:
 
 ```js
 img = new Image(); img.src = Sprites.base + path + '.png';
 ```
 
-Ein Service Worker fängt genau diesen Request ab — **`render.js` muss dafür
-nicht geändert werden.** Der Download-Button füllt den Cache, danach werden
-`assets/buildings/mill/sails_07.png` & Co. lokal serviert. Kein Cache-Treffer →
-Request geht normal ins Netz (automatischer Fallback).
+Ein Service Worker fängt genau diesen Request ab — **`render_sprites.js` muss
+dafür nicht geändert werden.** Der Download-Button füllt den Cache, danach
+werden `assets/buildings/mill/sails_07.png` & Co. lokal serviert. Kein
+Cache-Treffer → Request geht normal ins Netz (automatischer Fallback).
 
 Ablauf:
 
@@ -40,7 +40,7 @@ Ablauf:
 2. Button "HD-Animationen laden (~43 MB)" → SW lädt die Dateiliste aus
    `manifest.hd.json`, mit Fortschrittsanzeige und Wiederaufnahme nach Abbruch.
 3. Nach Erfolg schaltet das Spiel auf das HD-Manifest um; `animFrame()`
-   (`src/render.js:911`) sieht die zusätzlichen `anim`-Layer und spielt sie.
+   (`src/render_sprites.js`) sieht die zusätzlichen `anim`-Layer und spielt sie.
 
 **Wichtig:** Fehlende Animationen dürfen nicht als 404 auflaufen, sonst feuert
 der Renderer pro Frame ins Leere. Welche Layer existieren, entscheidet allein
@@ -99,7 +99,7 @@ uebertragen**, die drei Manifeste je 300 Byte 304-Header statt 53 KB.
 `build.js` liefert die WebP-Dateien aus, faellt ohne `build/webp/` auf die
 PNGs zurueck, kopiert nur tatsaechlich geaenderte Dateien und inlined
 `window.ASSETS = { ext, v }` (Endung + 605 Content-Hashes, ~31 KB) in
-`public/index.html`. `src/render.js` baut Pfade ueber den neuen Helper
+`public/index.html`. `src/render_core.js` baut Pfade ueber den neuen Helper
 `assetUrl()`; ohne Build — direkt von der Platte geoeffnet — faellt er auf den
 alten PNG-Pfad zurueck.
 
@@ -128,8 +128,9 @@ Erst relevant, wenn die Assets Richtung mehrere GB gehen.
 
 ## Relevante Dateien
 
-- `src/render.js` — `assetUrl()` (neu), Loader fuer Buildings/Units/Ground,
-  `animFrame()`, `drawBuildingSprite()`
+- `src/render_core.js` / `src/render_sprites.js` / `src/render_scene_buildings.js`
+  — `assetUrl()`, Loader fuer Buildings/Units/Ground, `animFrame()`,
+  `drawBuildingSprite()`
 - `server/server.js` — statisches Ausliefern, MIME, ETag/304, Kompression
 - `build.js` — inlined `src/*.js` + `window.ASSETS`, spiegelt Assets
 - `tools/convert_webp.py` (neu) — PNG -> WebP
