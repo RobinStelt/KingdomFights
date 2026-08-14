@@ -613,7 +613,7 @@ Frame-Killer entschärft haben (25 Simulationsminuten fielen von ~200 s auf ~10 
 | `src/ai.js` | KI-Gegner |
 | `src/render_*.js` | Isometrischer Renderer, Minimap — nach Zuständigkeit aufgeteilt: `render_core` (Kamera/Projektion), `render_ground`, `render_wildlife`, `render_sprites` (Atlanten/Zell-Lookup), `render_build` (Gebäude-Look-Tabelle), `render_props_*` (Requisiten je Bereich: generic/culture/industry/extraction/farm/harbor/military), `render_scene_buildings`, `render_units`, `render_occlusion`, `render_fx`, `render_scene` (Haupt-Loop), `render_minimap` |
 | `src/input.js` | Maus, Tastatur, Auswahl — erzeugt Befehle, ändert nie Zustand |
-| `src/ui.js` | Rohstoffleiste, Auswahlpanel, Befehlskarte |
+| `src/ui_*.js` | Rohstoffleiste, Auswahlpanel, Befehlskarte — nach Zuständigkeit aufgeteilt: `ui_core` (Zustand, Tooltips, Toasts), `ui_topbar`, `ui_scoreboard`, `ui_selection`, `ui_commands` (Befehlskarte + Warteschlange), `ui_panels` (Lager + Baum) |
 | `src/save.js` | Spielstände: serialisieren, laden, `localStorage`, Datei-Export |
 | `src/menu.js` | Startbildschirm, Online-Lobby, Netzwerkanzeige |
 | `src/game.js` | Spielzustand, Partie-Setup, feste Zeitschleife, Siegbedingung |
