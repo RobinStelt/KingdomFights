@@ -44,7 +44,10 @@ function spawnBuilding(type, owner, tx, ty, complete) {
   };
   G.buildings.push(b);
   G.buildingById.set(b.id, b);
-  if (!def.walkable) G.world.setBlocked(tx, ty, def.w, def.h, 1);
+  if (!def.walkable) {
+    G.world.setBlocked(tx, ty, def.w, def.h, 1);
+    evictUnitsFromArea(tx, ty, def.w, def.h);
+  }
   G.world.setBuildingRef(tx, ty, def.w, def.h, b.id);
   recomputePop(G.players[owner]);
   if (complete) autoStaff(b);

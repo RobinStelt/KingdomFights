@@ -1,0 +1,49 @@
+{
+ "prop": {
+  "birch": {
+   "cols": 5,
+   "rows": 2,
+   "cw": 68,
+   "ch": 88,
+   "ss": 2,
+   "ax": 33.84,
+   "ay": 79.44,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_birch",
+   "variants": 5
+  },
+  "snag": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 67,
+   "ch": 87,
+   "ss": 2,
+   "ax": 34.68,
+   "ay": 76.46,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_snag",
+   "variants": 4
+  },
+  "felled": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 78,
+   "ch": 49,
+   "ss": 2,
+   "ax": 51.73,
+   "ay": 30.32,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_felled",
+   "variants": 4
+  }
+ }
+}

@@ -1,0 +1,9 @@
+  Bundle geladen (2 Blöcke, 563 KB)
+  boot() durchgelaufen, 1 Frame angefordert
+  Partie gestartet: 2 Spieler, 10 Einheiten, Karte 112x112
+  801 Ticks simuliert (40.0s Spielzeit)
+  gesammelt: 30 · produziert: 0 · Einwohner 16 · Einheiten 5/16
+  Befehl ausgeführt: Dorfbewohner 2 ist 9.2 Felder gelaufen
+  Spielstand: 33 KB, Zustand nach dem Laden identisch, 400 Ticks später identisch
+
+BESTANDEN: Client bootet, startet eine Partie, simuliert, rendert, führt Befehle aus und überlebt Speichern und Laden.

@@ -62,6 +62,9 @@ class World {
         if (this.road[k] && !overWater) return false;
       }
     }
+    // the village square: kept clear so the fire, the benches and the people
+    // sitting at them are never built over (entities_building.js)
+    if (typeof squareBlocksArea === 'function' && squareBlocksArea(x, y, bw, bh)) return false;
     return true;
   }
 
@@ -225,6 +228,13 @@ function generateMap(size, seed, numPlayers) {
     if (!world.inBounds(x, y)) return null;
     const k = world.i(x, y);
     if (world.blocked[k] || world.terrain[k] === TERRAIN.WATER) return null;
+    // Ein Feld traegt einen Knoten. Ohne diese Zeile setzte der Generator
+    // Rudeltiere gelegentlich uebereinander -- `nodeAt` kannte dann nur das
+    // obere, und sobald das untere wegzog, loeschte es den Eintrag des
+    // anderen: ein Reh, auf dessen Feld die Karte kein Reh mehr sah. Nach
+    // einem Ladevorgang stand die Karte wieder sauber da, und die Partie lief
+    // ab da anders weiter als die gespeicherte.
+    if (world.nodeAt[k] >= 0) return null;
     // keep the immediate town-center area clear
     for (const sp of world.startPositions) {
       if (Math.abs(sp.x - x) <= 4 && Math.abs(sp.y - y) <= 4) return null;
@@ -235,6 +245,12 @@ function generateMap(size, seed, numPlayers) {
       amount: def.amount, maxAmount: def.amount, res: def.res,
       dead: false, gatherers: 0,
     };
+    // Wer haken schlaegt, sitzt auch nicht in der Feldmitte, wenn man ihn
+    // zum ersten Mal sieht -- sonst steht die ganze Karte im Raster.
+    if (def.fidget) {
+      n.ox = (rng() * 2 - 1) * ANIMAL_FIDGET_RANGE;
+      n.oy = (rng() * 2 - 1) * ANIMAL_FIDGET_RANGE;
+    }
     nodes.push(n);
     world.nodeAt[k] = n.id;
     if (def.blocks) world.blocked[k] = 1;

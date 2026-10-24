@@ -15,6 +15,7 @@ function render(dt) {
   drawTerrain(ctx, b);
   drawWaterSparkle(ctx, b);
   drawRoads(ctx, b);
+  drawVillageSquares(ctx, b);
 
   // collect drawables in the visible band, sort by depth
   const list = G.drawList;
@@ -35,6 +36,14 @@ function render(dt) {
     if (bl.x + bl.w < b.x0 - 2 || bl.x > b.x1 + 2 || bl.y + bl.h < b.y0 - 2 || bl.y > b.y1 + 2) continue;
     if (!explored(bl.cx, bl.cy)) continue;
     list.push({ d: bl.x + bl.y + (bl.w + bl.h) * 0.5 - 0.01, e: bl, t: 1 });
+    // The village square stands apart from the hall it belongs to, so each
+    // of its pieces takes its own place in the queue -- at the fire's or the
+    // bench's own depth, not the building's, or people sitting in front of
+    // the fire would be drawn behind the flames.
+    if (bl.type === 'towncenter' && bl.complete) {
+      const pieces = squarePieces(bl);
+      if (pieces) for (const it of pieces) list.push({ d: it.x + it.y, e: it, t: 3 });
+    }
   }
   for (const u of G.units) {
     if (u.dead) continue;
@@ -71,6 +80,69 @@ function render(dt) {
 // sprite is visible instead of silently eating the map.
 const DrawFail = {};
 
+// Which prop sheet a tree node draws with. A forest reads as generated if
+// every tree is the same species, so the mix is weighted rather than even --
+// spruce (the 'tree' fallback, still what an unrendered species falls back
+// to) and the plain broadleaf dominate, the researched species are scattered
+// through at lower weight. Later batches (ash, dead snag, felled tree) just
+// push another {kind, w} entry here.
+const TREE_SPECIES = [
+  { kind: 'tree', w: 4 },      // spruce
+  { kind: 'treeleaf', w: 3 },  // generic broadleaf
+  { kind: 'birch', w: 2 },
+  { kind: 'pine', w: 2 },
+  { kind: 'oak', w: 1 },
+  { kind: 'beech', w: 2 },
+  { kind: 'maple', w: 1 },
+  { kind: 'poplar', w: 1 },
+  { kind: 'willow', w: 1 },
+  { kind: 'snag', w: 1 },      // dead standing -- an accent, never common
+];
+const TREE_SPECIES_TOTAL = TREE_SPECIES.reduce((s, e) => s + e.w, 0);
+
+function treeKind(id) {
+  // stable per node id, never the clock, so a tree keeps its species
+  let t = ((id * 2654435761) >>> 0) % TREE_SPECIES_TOTAL;
+  for (const e of TREE_SPECIES) {
+    if (t < e.w) return e.kind;
+    t -= e.w;
+  }
+  return 'tree';
+}
+
+// Below this share of its wood, a tree stops being drawn as a tree: the crown
+// comes down and the tile shows the 'felled' sheet -- a stump with whatever
+// is left of the trunk beside it -- instead.
+//
+// Set high on purpose. A tree holds 120 wood and a villager takes 0.39 a
+// second, so the first cutoff tried -- 0.55 -- meant 138 seconds of chopping
+// plus six walks to the drop-off before anything on screen changed at all,
+// and in a real game you simply never saw the tree come down. It is also the
+// wrong way round physically: felling a tree is the quick part, and bucking
+// and hauling the trunk away is what takes the rest of the afternoon. So the
+// tree falls after roughly the first carry load and the four stages spread
+// across everything after it, one step per ~27 wood.
+const FELLED_AT = 0.90;
+
+// Which column of the felled sheet a part-chopped tree is on. Unlike every
+// other prop, that sheet's columns are ordered stages of the work rather than
+// interchangeable variants, so the column is progress: 0 is the whole trunk
+// lying by a fresh stump, the last is a bare stump and chips.
+//
+// A pure function of n.amount / n.maxAmount, never of the clock. n.amount is
+// authoritative sim state -- world.js sets it, save.js serialises it and
+// net.js hashes it -- so every client works out the same stage on the same
+// frame, and a tree does not shuffle its picture while nobody is chopping it.
+// Returns -1 while the tree is still standing.
+function felledStage(n, cols) {
+  const max = n.maxAmount || 1;
+  const f = (n.amount || 0) / max;
+  if (!(f < FELLED_AT)) return -1;
+  const t = 1 - f / FELLED_AT;                 // 0 just under the cutoff, 1 empty
+  const s = Math.floor(t * cols);
+  return s < 0 ? 0 : (s >= cols ? cols - 1 : s);
+}
+
 function drawFailNotice(ctx) {
   const keys = Object.keys(DrawFail);
   if (!keys.length) return;
@@ -87,9 +159,25 @@ function drawEntity(ctx, it) {
   {
     if (it.t === 0) {
       const n = it.e;
-      const p = toScreen(n.x + 0.5, n.y + 0.5);
-      const kind = n.type === 'tree' && (n.id & 3) === 0 ? 'treeleaf' : n.type;
-      if (drawProp(ctx, n, p, Cam.zoom, kind)) { /* rendered */ }
+      // Tiere stehen nicht zwingend in der Feldmitte -- ein Hase versetzt sich
+      // in kleinen Haken innerhalb seines Feldes.
+      const w = isAnimalNode(n.type) ? animalPos(n) : { x: n.x + 0.5, y: n.y + 0.5 };
+      const p = toScreen(w.x, w.y);
+      const species = n.type === 'tree' ? treeKind(n.id) : n.type;
+      let kind = species;
+      let col = -1;
+      if (n.type === 'tree') {
+        // propCols is 0 until the tree manifest has loaded, and 0 means
+        // "leave the column alone" -- the tree simply stays standing for
+        // those first frames rather than picking a stage out of thin air
+        const cols = propCols('felled');
+        const stage = cols ? felledStage(n, cols) : -1;
+        if (stage >= 0) { kind = 'felled'; col = stage; }
+      }
+      if (drawProp(ctx, n, p, Cam.zoom, kind, col)) { /* rendered */ }
+      // no felled sheet on disk: fall back to the standing species, and only
+      // then to the hand-drawn tree. A chopped tile must never go blank.
+      else if (kind !== species && drawProp(ctx, n, p, Cam.zoom, species)) { /* rendered */ }
       else if (n.type === 'tree') drawTree(ctx, n, p, Cam.zoom);
       else if (n.type === 'berry') drawBerry(ctx, p, Cam.zoom);
       else if (DEPOSIT_STYLE[n.type]) drawDeposit(ctx, n, p, Cam.zoom);
@@ -101,6 +189,8 @@ function drawEntity(ctx, it) {
     } else if (it.t === 1) {
       drawBuilding(ctx, it.e);
       if (G.selection.has('b' + it.e.id)) drawBuildingSelection(ctx, it.e);
+    } else if (it.t === 3) {
+      drawSquarePiece(ctx, it.e);
     } else {
       drawUnit(ctx, it.e);
     }

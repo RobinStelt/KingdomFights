@@ -370,12 +370,21 @@ function bindInput() {
     Input.keys[e.key] = true;
     Input.keys[e.code] = true;
 
+    // Escape peels one layer off at a time -- placement, then whatever window
+    // is open, then the selection -- and only opens the menu once there is
+    // nothing left to back out of.
     if (e.key === 'Escape') {
+      if (document.getElementById('startModal').style.display !== 'none') return;
       if (G.placing) { G.placing = null; }
-      else if (G.menuOpen) closeMenus();
-      else clearSelection();
+      else if (Stats.open) closeStatsPanel();
+      else if (GameMenu.open) closeGameMenu();
+      else if (document.getElementById('saveModal').style.display !== 'none') closeSaveDialog();
+      else if (UI.cardMode) closeMenus();
+      else if (G.selection.size) clearSelection();
+      else openGameMenu();
       return;
     }
+    if (e.key === 'F2') { e.preventDefault(); toggleStatsPanel(); return; }
     if (e.code === 'Space') { focusSelection(); e.preventDefault(); return; }
 
     // control groups

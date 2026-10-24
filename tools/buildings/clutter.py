@@ -247,6 +247,7 @@ CLUTTER = {
     'pottery':       [],
     'bakery':        [],  # build_bakery sets out its own flour and fuel
     'market':        [],  # build_market lays out its own square
+    'storehouse':    [],  # build_storehouse lays out its own goods yard
     'towncenter':    [],  # build_towncenter likewise
     '_towncenter':   [C_crates, C_cart],
     'shrine':        [C_pots],

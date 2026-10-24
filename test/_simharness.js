@@ -92,6 +92,7 @@ function setupMatch(opts) {
   for (var a = 0; a < slots.length; a++) if (slots[a].ai) G.ais.push(makeAI(a, slots[a].ai));
 
   G.nodeHome = G.nodes.map(function (n) { return n.y * size + n.x; });
+  historyInit(G.players.length);
   G.setup = { size: size, seed: G.seed, players: slots, mySlot: 0 };
 }
 
@@ -186,6 +187,7 @@ function simTick(dt) {
   G.animalTimer -= dt;
   if (G.animalTimer <= 0) { G.animalTimer = 0.5; updateAnimals(); }
   cleanupDead();
+  historyTick();
   G.tick++;
 }
 

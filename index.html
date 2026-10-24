@@ -107,7 +107,7 @@
 
   /* ---------- overlays ---------- */
   #tooltip {
-    position: fixed; z-index: 40; pointer-events: none; max-width: 280px;
+    position: fixed; z-index: 60; pointer-events: none; max-width: 280px;   /* over the modals, too */
     background: #16110b; border: 1px solid var(--edge); border-radius: 4px;
     padding: 7px 9px; font-size: 12px; line-height: 1.4; display: none;
     box-shadow: 0 4px 14px rgba(0,0,0,.6);
@@ -258,6 +258,43 @@
   table.stats { margin: 10px auto; font-size: 13px; border-collapse: collapse; }
   table.stats td, table.stats th { padding: 3px 12px; border-bottom: 1px solid #4a3a25; }
 
+  /* ---------- statistics ---------- */
+  .modal .card.wide { max-width: 940px; width: min(940px, 95vw); }
+  #statsTabs { flex-wrap: wrap; margin: 12px 0 0; }
+  #statsTabs .tab { padding: 5px 11px; font-size: 13px; border-bottom-width: 3px; }
+  #statsHint { font-size: 12px; opacity: .7; margin: 6px 0 2px; min-height: 16px; }
+  .chartwrap {
+    background: #1a140d; border: 1px solid var(--edge); border-radius: 5px;
+    padding: 2px; margin: 4px 0 10px; cursor: crosshair;
+  }
+  svg.chart { display: block; }
+  svg.chart .cgrid { stroke: #4a3a25; stroke-width: 1; }
+  svg.chart .cgrid.faint { stroke: #3a2c1c; }
+  svg.chart .cframe { stroke: #6b5334; stroke-width: 1; }
+  svg.chart .cxhair { stroke: var(--gold); stroke-width: 1; opacity: .55; }
+  svg.chart .clab { fill: #b9a888; font-size: 11px; }
+  svg.chart .cnote { fill: #b9a888; font-size: 13px; }
+  .slegend {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 4px 12px; margin: 0 0 8px;
+  }
+  .slegend .lrow {
+    display: flex; align-items: center; gap: 7px; padding: 3px 7px;
+    border: 1px solid var(--edge); border-radius: 4px; background: #2a2015; font-size: 13px;
+  }
+  .slegend .lrow.me { border-color: var(--gold); }
+  .slegend .lrow.out { opacity: .5; }
+  .slegend .dot { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .slegend .lname { font-weight: 700; }
+  .slegend .lval { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--gold); }
+  .slegend .ltag { font-size: 10.5px; opacity: .6; text-transform: uppercase; letter-spacing: .05em; }
+
+  /* ---------- in-game menu ---------- */
+  #gameMenuModal .opt { min-width: 200px; }
+  #gameMenuModal .opt:disabled { opacity: .4; cursor: not-allowed; }
+  #gameMenuModal .opt.danger { border-color: #c05a4a; background: #57291f; color: #ffd9d0; }
+  #gameMenuHint { font-size: 12px; opacity: .65; margin-top: 10px; }
+
   /* ---------- lobby / menu ---------- */
   .modal .card h2 { margin: 14px 0 4px; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
   .tabs { display: flex; gap: 4px; justify-content: center; margin: 16px 0 4px; }
@@ -306,11 +343,8 @@
     <button class="tbtn" id="btn-store" title="Lager öffnen (L)">Lager</button>
     <button class="tbtn" id="btn-tree" title="Baum der Gebäude und Forschungen (T)">Baum</button>
     <button class="tbtn" id="btn-idle" title="Untätigen Dorfbewohner auswählen (.)">Untätig</button>
-    <button class="tbtn" id="btn-save" title="Spielstände (Strg+S schnellspeichern, Strg+L laden)">Speichern</button>
-    <button class="tbtn" id="btn-speed">Tempo 1x</button>
-    <button class="tbtn" id="btn-pause">Pause</button>
-    <button class="tbtn" id="btn-help">Hilfe</button>
-    <button class="tbtn" id="btn-resign" hidden>Aufgeben</button>
+    <button class="tbtn" id="btn-stats" title="Statistiken der Partie (F2)">Statistik</button>
+    <button class="tbtn" id="btn-menu" title="Menü: Pause, Tempo, Speichern, Aufgeben (Esc)">Menü</button>
     <div id="clock">00:00</div>
     <div id="netstatus"></div>
     <div id="agebadge">Dunkle Zeit</div>
@@ -452,7 +486,8 @@
       <code>Links</code> auswählen · <code>Rechts</code> Befehl · <code>Shift</code> Auswahl erweitern<br>
       <code>B</code> Baumenü · <code>H</code> Stadtzentrum · <code>.</code> untätiger Dorfbewohner · <code>A</code>+Klick Angriffsbefehl<br>
       <code>Pfeiltasten</code>/Bildschirmrand scrollen · <code>Mausrad</code> zoomen · <code>Strg+1-9</code> Gruppe speichern<br>
-      <code>Strg+S</code> schnellspeichern · <code>Strg+L</code> Schnellspeicher laden
+      <code>Strg+S</code> schnellspeichern · <code>Strg+L</code> Schnellspeicher laden<br>
+      <code>Esc</code> Menü (Pause, Tempo, Speichern, Aufgeben) · <code>F2</code> Statistiken
     </div>
   </div>
 </div>
@@ -472,11 +507,48 @@
 
 <input type="file" id="saveFile" accept=".json,application/json" hidden />
 
-<div class="modal" id="endModal" style="display:none">
+<div class="modal" id="gameMenuModal" style="display:none">
   <div class="card">
+    <h1>Menü</h1>
+    <div class="row">
+      <button class="opt" id="btn-pause">Pause</button>
+      <button class="opt" id="btn-speed">Tempo 1x</button>
+    </div>
+    <div class="row">
+      <button class="opt" id="btn-save" title="Strg+S schnellspeichern, Strg+L laden">Spielstände</button>
+      <button class="opt" id="gmStats">Statistiken</button>
+    </div>
+    <div class="row">
+      <button class="opt" id="btn-help">Hilfe &amp; Hauptmenü</button>
+      <button class="opt" id="btn-resign">Aufgeben</button>
+    </div>
+    <div id="gameMenuHint"></div>
+    <div class="row"><button class="btn" id="gameMenuClose">Weiter spielen</button></div>
+  </div>
+</div>
+
+<div class="modal" id="statsModal" style="display:none">
+  <div class="card wide">
+    <h1>Statistiken</h1>
+    <div class="tabs" id="statsTabs"></div>
+    <div id="statsHint"></div>
+    <div class="chartwrap" id="statsChart"></div>
+    <div class="slegend" id="statsLegend"></div>
+    <div id="statsTable"></div>
+    <div class="row"><button class="btn" id="statsCloseBtn">Zurück</button></div>
+  </div>
+</div>
+
+<div class="modal" id="endModal" style="display:none">
+  <div class="card wide">
     <h1 id="endTitle">Sieg!</h1>
     <p id="endText"></p>
+    <div class="chartwrap" id="endChart"></div>
+    <div class="slegend" id="endLegend"></div>
     <div id="endStats"></div>
+    <div class="row">
+      <button class="opt" id="endStatsBtn">Alle Statistiken</button>
+    </div>
     <div class="row"><button class="btn" id="againBtn">Neues Spiel</button></div>
   </div>
 </div>
@@ -505,6 +577,7 @@
 <script src="src/entities_unit.js"></script>
 <script src="src/entities_building.js"></script>
 <script src="src/entities_research.js"></script>
+<script src="src/stats_history.js"></script>
 <script src="src/production.js"></script>
 <script src="src/commands.js"></script>
 <script src="src/net.js"></script>
@@ -522,6 +595,7 @@
 <script src="src/render_ground.js"></script>
 <script src="src/render_wildlife.js"></script>
 <script src="src/render_sprites.js"></script>
+<script src="src/render_square.js"></script>
 <script src="src/render_scene_buildings.js"></script>
 <script src="src/render_units.js"></script>
 <script src="src/render_occlusion.js"></script>
@@ -533,6 +607,8 @@
 <script src="src/ui_core.js"></script>
 <script src="src/ui_topbar.js"></script>
 <script src="src/ui_scoreboard.js"></script>
+<script src="src/ui_stats.js"></script>
+<script src="src/ui_gamemenu.js"></script>
 <script src="src/ui_selection.js"></script>
 <script src="src/ui_commands.js"></script>
 <script src="src/ui_panels.js"></script>

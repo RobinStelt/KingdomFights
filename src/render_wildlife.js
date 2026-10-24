@@ -162,28 +162,96 @@ const ANIMAL_STYLE = {
 // Trees, bushes and ore. The columns of these sheets are variants, not
 // frames: the variant comes from the node id so a tree keeps its shape, and
 // the mirrored row doubles the number of looks for nothing.
-function propCell(n, p, z, kind) {
+//
+// `col` overrides the variant column. Left out, the column is the id hash
+// below and the sheet is a set of interchangeable looks, which is what every
+// species wants. The felled tree is the exception: its columns are ordered
+// stages of being chopped, so its caller works the column out from how much
+// wood the node has left and hands it in. Kept as a parameter rather than a
+// special case on the kind name in here, so nothing else has to change and a
+// second stage sheet later needs no edit at all.
+function propCell(n, p, z, kind, col) {
+  // Species that have had their tree-pass live in assets/trees/ with their
+  // own manifest; everything else (deposits, berries, and tree species not
+  // rewritten yet) is still in assets/units/ -- try the tree sheet first and
+  // fall back, so a species mid-migration never goes blank either way.
+  const treeSet = TreeSprites.manifest && TreeSprites.manifest.prop;
+  const treeInfo = treeSet && treeSet[kind];
+  if (treeInfo) {
+    const timg = treeSheetImage(treeInfo.sheet);
+    if (timg && timg.complete && timg.naturalWidth) {
+      const q = treeInfo.ss || 1;
+      const c = propColumn(n, treeInfo.cols, col);
+      // the mirror row stays keyed off the id alone -- if it followed the
+      // column a felled tree would flip left-right as it was chopped
+      const row = (n.id >> 3) & 1;
+      return {
+        key: treeInfo.sheet, img: timg,
+        sx: c * treeInfo.cw * q, sy: row * treeInfo.ch * q,
+        sw: treeInfo.cw * q, sh: treeInfo.ch * q,
+        x: p.x - treeInfo.ax * z, y: p.y - treeInfo.ay * z,
+        w: treeInfo.cw * z, h: treeInfo.ch * z,
+      };
+    }
+  }
   const set = UnitSprites.manifest && UnitSprites.manifest.prop;
   const info = set && set[kind];
   const base = info && sheetImage(info.sheet);
   if (!base || !base.complete || !base.naturalWidth) return null;
   const q = info.ss || 1;
-  const col = (n.id * 7919) % info.cols;
+  const c = propColumn(n, info.cols, col);
   const row = (n.id >> 3) & 1;
   return {
     key: info.sheet, img: base,
-    sx: col * info.cw * q, sy: row * info.ch * q,
+    sx: c * info.cw * q, sy: row * info.ch * q,
     sw: info.cw * q, sh: info.ch * q,
     x: p.x - info.ax * z, y: p.y - info.ay * z,
     w: info.cw * z, h: info.ch * z,
   };
 }
 
-function drawProp(ctx, n, p, z, kind) {
-  const c = propCell(n, p, z, kind);
+function propColumn(n, cols, col) {
+  if (col === undefined || col === null || col < 0) return (n.id * 7919) % cols;
+  return Math.max(0, Math.min(cols - 1, col | 0));
+}
+
+// How many variants a prop sheet has, or 0 while its manifest is still on the
+// way. A caller that needs to pick a column by hand has to know this, and a 0
+// is its cue to leave the column alone rather than guess one.
+function propCols(kind) {
+  const t = TreeSprites.manifest && TreeSprites.manifest.prop;
+  if (t && t[kind]) return t[kind].cols;
+  const u = UnitSprites.manifest && UnitSprites.manifest.prop;
+  return u && u[kind] ? u[kind].cols : 0;
+}
+
+function drawProp(ctx, n, p, z, kind, col) {
+  const c = propCell(n, p, z, kind, col);
   if (!c) return false;
   ctx.drawImage(c.img, c.sx, c.sy, c.sw, c.sh, c.x, c.y, c.w, c.h);
   return true;
+}
+
+// Wo ein Tier gerade wirklich steht, in Weltkoordinaten. Feldmitte plus dem
+// Versatz, den updateAnimals ihm gegeben hat, und waehrend des Sprungfensters
+// von der alten Position herueberblendend -- ohne das Blenden wuerde der Hase
+// von Haken zu Haken springen statt zu huepfen.
+function animalPos(n) {
+  let x = n.x + 0.5 + (n.ox || 0);
+  let y = n.y + 0.5 + (n.oy || 0);
+  const left = (n.moveUntil || 0) - G.time;
+  if (left > 0 && n.fromX !== undefined) {
+    // 1 beim Losgehen, 0 am Ziel. Der Hase setzt in einem Bogen ueber, der ihn
+    // vorne beschleunigt und hinten absetzen laesst; wer laeuft, legt den Weg
+    // gleichmaessig zurueck -- eine Kurve daraufgelegt sieht aus wie huepfen.
+    const span = Math.max(0.001, (n.moveUntil - n.moveStart));
+    const t = U.clamp(left / span, 0, 1);
+    const gait = RESOURCE_NODES[n.type] && RESOURCE_NODES[n.type].gait;
+    const k = gait === 'hop' ? Math.sin(t * Math.PI * 0.5) : t;
+    x += (n.fromX - x) * k;
+    y += (n.fromY - y) * k;
+  }
+  return { x, y };
 }
 
 function drawAnimal(ctx, n, p, z, kind) {

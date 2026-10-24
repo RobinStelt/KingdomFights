@@ -1,0 +1,32 @@
+00:33.812  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_sheep.png'
+00:54.219  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_sheep_walk.png'
+01:03.015  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_sheep_dead.png'
+01:14.094  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_boar.png'
+03:04.453  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_boar_walk.png'
+05:26.390  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_boar_dead.png'
+05:34.015  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_deer.png'
+06:09.906  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_deer_walk.png'
+06:45.094  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_deer_dead.png'
+06:53.953  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_hare.png'
+07:26.547  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_hare_hop.png'
+08:00.765  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_hare_dead.png'
+SHEET beast_sheep 270x224 (10 Frames, Zelle 27x28, ohne Team-Pass)
+SHEET beast_sheep_walk 312x208 (12 Frames, Zelle 26x26, ohne Team-Pass)
+SHEET beast_sheep_dead 37x264 (1 Frames, Zelle 37x33, ohne Team-Pass)
+BEAST sheep fertig
+SHEET beast_boar 310x248 (10 Frames, Zelle 31x31, ohne Team-Pass)
+SHEET beast_boar_walk 348x240 (12 Frames, Zelle 29x30, ohne Team-Pass)
+SHEET beast_boar_dead 42x296 (1 Frames, Zelle 42x37, ohne Team-Pass)
+BEAST boar fertig
+SHEET beast_deer 580x408 (10 Frames, Zelle 58x51, ohne Team-Pass)
+SHEET beast_deer_walk 552x384 (12 Frames, Zelle 46x48, ohne Team-Pass)
+SHEET beast_deer_dead 71x376 (1 Frames, Zelle 71x47, ohne Team-Pass)
+BEAST deer fertig
+SHEET beast_hare 160x144 (10 Frames, Zelle 16x18, ohne Team-Pass)
+SHEET beast_hare_hop 204x160 (12 Frames, Zelle 17x20, ohne Team-Pass)
+SHEET beast_hare_dead 22x160 (1 Frames, Zelle 22x20, ohne Team-Pass)
+BEAST hare fertig
+MANIFEST beasts=4 cavalry=3
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit

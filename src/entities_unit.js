@@ -6,6 +6,7 @@
 
 function updateUnit(u, dt) {
   if (u.dead) return;
+  unstick(u, dt);                     // reads last frame's u.act, so before the reset
   u.act = null;                       // re-established below if work happens
   if (u.cooldown > 0) u.cooldown -= dt;
   if (u.aggroT > 0) u.aggroT -= dt;
@@ -125,6 +126,12 @@ function updateUnit(u, dt) {
 // particular, which would otherwise flicker every time someone took a stroll.
 function idleWander(u, dt) {
   if (u.path) { followPath(u, dt); return; }
+  // A town of one's own means a village square: everyone with nothing to do
+  // walks to the fire and sits down there instead of drifting from door to
+  // door. Only when there is no square -- no town centre, or the ring is
+  // already full -- does the old stroll below take over.
+  const sq = squareFor(u);
+  if (sq) { restAtSquare(u, sq, dt); return; }
   u.wanderT -= dt;
   if (u.wanderT > 0) return;
   u.wanderT = 5 + G.rng() * 8;
@@ -154,4 +161,33 @@ function nearestOwnBuilding(u, type) {
     if (d < bd) { bd = d; best = b; }
   }
   return best;
+}
+
+// Sitting at the fire. `near` on the move is deliberately loose: paths end on
+// tile centres, so demanding the exact seat would have people forever taking
+// one more step. Anything inside SEATED_AT counts as arrived, they turn to
+// face the fire and stay put -- and because the order is still 'idle', the
+// renderer already draws them sitting with their legs out in front.
+const SEATED_AT = 1.3;
+
+function restAtSquare(u, sq, dt) {
+  const seat = seatSpot(sq, u);
+  // Anywhere on the ring counts as arrived, not just the assigned seat: a
+  // path ends on a tile centre and `separate()` shoves people around after
+  // that, so insisting on the exact spot would have the whole square shuffling
+  // for ever instead of sitting down.
+  if (U.dist(u.x, u.y, seat.x, seat.y) <= SEATED_AT
+      || U.dist(u.x, u.y, sq.x, sq.y) <= SQUARE_R + 0.9) {
+    u.facing = Math.atan2(sq.y - u.y, sq.x - u.x);
+    u.wanderT = 3;
+    return;
+  }
+  u.wanderT -= dt;
+  if (u.wanderT > 0) return;
+  u.wanderT = 2 + G.rng() * 3;
+  // The seat is also where unstick() should push him if he jams on the way --
+  // issueMove plans the path but only approach() keeps u.goal current, and
+  // this walk goes through neither.
+  u.goal = { x: seat.x, y: seat.y };
+  issueMove(u, seat.x, seat.y, { near: 0.3 });
 }

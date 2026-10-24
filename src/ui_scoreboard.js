@@ -1,28 +1,9 @@
 // ---------------------------------------------------------------------------
-// ui_scoreboard.js - the per-player score box: a rough score along the lines
-// of the original (economy, military, society) and the scoreboard rows.
+// ui_scoreboard.js - the per-player score box. The score itself is computed
+// in stats_history.js, which also records it over time; this file only shows
+// the rows.
 // ---------------------------------------------------------------------------
 'use strict';
-
-function playerScore(p) {
-  // sum over whatever goods exist rather than four hard-coded ones
-  let raw = 0, made = 0;
-  for (const r in p.stats.gathered) raw += p.stats.gathered[r] || 0;
-  for (const r in p.stats.produced) made += (p.stats.produced[r] || 0) * (1 + RESOURCES[r].tier);
-  const eco = raw / 20 + made / 10 + Math.floor(p.residents) * 2;
-  let army = p.stats.killed * 8;
-  let society = p.age * 60;
-  for (const k in p.techs) if (p.techs[k] === true) society += 25;
-  for (const u of G.units) {
-    if (u.dead || u.owner !== p.id) continue;
-    army += u.type === 'villager' ? 1 : 3;
-  }
-  for (const b of G.buildings) {
-    if (b.dead || b.owner !== p.id || !b.complete) continue;
-    society += b.type === 'towncenter' || b.type === 'castle' ? 20 : 6;
-  }
-  return Math.floor(eco + army + society);
-}
 
 function updateScoreboard() {
   const box = el('scoreboard');
@@ -51,7 +32,7 @@ function updateScoreboard() {
       `<span class="ag">${age}</span>` +
       `<span class="sc">${score}</span>`;
     row.title = `${p.name} — ${AGES[p.age].name}`
-      + `\nGesammelt: ${Math.floor(p.stats.gathered.food + p.stats.gathered.wood + p.stats.gathered.gold + p.stats.gathered.stone)}`
+      + `\nGesammelt: ${Math.floor(gatheredTotal(p))}`
       + `\nEinheiten getötet: ${p.stats.killed} · verloren: ${p.stats.lost}`
       + `\nGebäude errichtet: ${p.stats.built}`;
     box.appendChild(row);

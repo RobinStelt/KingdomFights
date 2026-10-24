@@ -1,0 +1,60 @@
+
+> age-of-kingdoms@1.0.0 test
+> node test/content.js && node test/looks.js && node build.js && node test/determinism.js 6 && node test/netmatch.js 45 && node test/savegame.js 6 && node test/browser.js
+
+Inhaltspruefung: 98 Gebaeude, 43 Waren, 38 Technologien, 21 Einheiten, 8 Zeitalter
+  Gebaeude je Zeitalter: Steinzeit 9 | Bronze 17 | Eisen 16 | Dunkel 19 | Feudal 14 | Ritter 14 | Renaiss. 6 | Imperial 3
+  Waren je Stufe: T0 18 | T1 15 | T2 9 | T3 1
+
+BESTANDEN: der Baum ist widerspruchsfrei und vollstaendig erreichbar.
+Aussehen: 95 Gebäude, 95 verschiedene Erscheinungsbilder, 130 Merkmale
+  Grundformen: box 15 | dock 6 | field 8 | gable 28 | gate 1 | hall 5 | keep 2 | long 1 | mine 4 | obelisk 1 | round 3 | tent 2 | tower 5 | wall 2 | yard 12
+
+BESTANDEN: jedes Gebäude hat ein eigenes, erkennbares Erscheinungsbild.
+built public/index.html  (588.5 KB, 62 modules inlined)
+  + 1071 Dateien in public/assets/ als .webp (27.8 MB, 37 neu geschrieben, 0 entfernt)
+Determinismus-Test: 2 unabhängige Simulationen, Seed 20260807, 6 Minuten (7200 Ticks / 2400 Turns)
+  Instanz A: 2400 Turns simuliert in 10.0s
+  Instanz B: 2400 Turns simuliert in 8.5s
+
+BESTANDEN: 2400 Turns (7200 Ticks, 6 Spielminuten) bitgenau identisch.
+  finaler Hash: 364645693
+  Endzustand:   {"units":67,"buildings":28,"tick":7200,"res":[[0,320,0,160],[0,144,0,193]],"age":[0,0]}
+  Befehle im Skript: 343
+Netzwerk-Test: echter Server auf Port 8123, zwei echte Clients, 45s Spielzeit
+
+  Raum eröffnet, Beitrittscode ENHV4
+  Bob beigetreten als Slot 1 (2 Spieler in der Lobby)
+  Partie gestartet, gemeinsamer Seed 1228137177, Karte 96
+
+  Client A: Tick 888, 11 Einheiten, 8 Gebäude (8 fertig), Hash 1613159410
+  Client B: Tick 888, 11 Einheiten, 8 Gebäude (8 fertig), Hash 1613159410
+  Befehle gesendet: A 74, B 62
+  Bevölkerungsgrenzen: [16,16], neue Einheiten: 1
+  gemeinsame Prüfpunkte: 14
+  Übernahmeversuche auf fremde Einheiten: 12, davon erfolgreich: 0
+
+--- Server-Log ---
+  [12:53:51] Age of Kingdoms läuft auf http://localhost:8123
+  [12:53:52] room ENHV4: created by Alice (2 slots, map 96)
+  [12:53:52] room ENHV4: Bob joined (2/2)
+  [12:53:52] room ENHV4: match started, seed 1228137177, 2 players
+  [12:54:39] room ENHV4: closed (empty)
+
+BESTANDEN: beide Clients blieben über die gesamte Partie synchron.
+Speicherstand-Test: Seed 20260810, 6 Minuten, Fork bei Tick 4320 (2880 Ticks / 960 Turns Vergleich)
+  bei Tick 4320: 84 Einheiten, 41 Gebäude, 0 einquartiert, 0 Geschosse, Zeitalter 0
+  Spielstand: 67 KB JSON
+  nach 2880 weiteren Ticks: 94/44 original, 94/44 geladen
+  960 Turn-Hashes verglichen
+
+BESTANDEN: Der geladene Spielstand läuft Tick für Tick identisch weiter.
+  Bundle geladen (2 Blöcke, 563 KB)
+  boot() durchgelaufen, 1 Frame angefordert
+  Partie gestartet: 2 Spieler, 10 Einheiten, Karte 112x112
+  801 Ticks simuliert (40.0s Spielzeit)
+  gesammelt: 30 · produziert: 0 · Einwohner 16 · Einheiten 5/16
+  Befehl ausgeführt: Dorfbewohner 2 ist 8.1 Felder gelaufen
+  Spielstand: 33 KB, Zustand nach dem Laden identisch, 400 Ticks später identisch
+
+BESTANDEN: Client bootet, startet eine Partie, simuliert, rendert, führt Befehle aus und überlebt Speichern und Laden.

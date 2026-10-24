@@ -72,6 +72,8 @@ from buildings.archery import build_archery, ar_archer
 from buildings.armorsmith import build_armorsmith, as_grinder
 from buildings.barbican import build_barbican, bb_portcullis
 from buildings.barracks import build_barracks, br_drill
+from buildings.site import (build_lumberjack_site, ls_frame, ls_roof,
+                            ls_rammer, ls_hauler)
 
 HAND_BUILT = {'mill': build_mill, 'towncenter': build_towncenter,
               'blacksmith': build_blacksmith, 'church': build_church,
@@ -88,7 +90,22 @@ HAND_BUILT = {'mill': build_mill, 'towncenter': build_towncenter,
               'shrine': build_shrine,
               'apothecary': build_apothecary, 'archery': build_archery,
               'armorsmith': build_armorsmith, 'barbican': build_barbican,
-              'barracks': build_barracks}
+              'barracks': build_barracks,
+              'lumberjack_site': build_lumberjack_site}
+
+# A building under construction is its own sprite, not the finished one with
+# the top cut off. SITES names the buildings that have one; the site is
+# rendered from a spec cloned off the building's own, so it gets the same
+# footprint and lands on the same tiles.
+SITES = ['lumberjack']
+
+# Stage layers are rendered exactly like the animated ones -- alone, over the
+# still body, through the same camera -- but the client picks them by build
+# progress instead of by the clock, and draws every stage whose threshold has
+# been passed. Three renders therefore cover the whole build.
+STAGES = {
+    'lumberjack_site': [('frame', 0.34, ls_frame), ('roof', 0.70, ls_roof)],
+}
 
 ANIM = {
     'mill': [('sails', 16, 1.20, mill_sails),
@@ -126,6 +143,8 @@ ANIM = {
     'armorsmith': [('grinder', 16, 1.40, as_grinder)],
     'barbican': [('portcullis', 18, 6.00, bb_portcullis)],
     'barracks': [('drill', 14, 1.60, br_drill)],
+    'lumberjack_site': [('rammer', 14, 1.45, ls_rammer),
+                        ('hauler', 20, 8.00, ls_hauler)],
 }
 
 
@@ -202,7 +221,8 @@ def render_one(spec, out_dir):
             fn = PROP_FN.get(name)
             if fn:
                 fn(spec, geo)
-    add_clutter(spec)
+    if not spec.get('site'):
+        add_clutter(spec)
 
     # Animated layers are rendered as separate transparent images over the
     # still body, all through one camera, so the client can composite them with
@@ -210,10 +230,16 @@ def render_one(spec, out_dir):
     # here first and thrown away again: the sprite has to be framed around the
     # whole swept area, or a sail would be clipped halfway through its turn.
     layers = ANIM.get(spec['key']) or []
+    stages = STAGES.get(spec['key']) or []
     probe = []
     for name, frames, period, fn in layers:
         for k in range(frames):
             probe += _built_by(lambda: fn(spec, geo, k / float(frames)))
+    # A stage has to be inside the frame for the same reason a sail does: the
+    # roof of the last stage is the tallest thing the sprite ever shows, and
+    # framing on the body alone would cut it off.
+    for name, at, fn in stages:
+        probe += _built_by(lambda: fn(spec, geo))
 
     # --- frame from the geometry that is actually there ---------------------
     # Guessing how far a steeple or a windmill sail sticks out was wrong for
@@ -281,14 +307,24 @@ def render_one(spec, out_dir):
         # wildly wrong for anything tall.)
         'apex': round(geo['apex'] * PX_PER_Z, 2),
     }
-    if layers:
-        info['anim'] = []
+    if layers or stages:
         # Each layer image holds nothing but that layer. Leaving the body in
         # would work for a single layer and then quietly break the second one:
         # its copy of the body would paint over whatever was drawn before it.
         body = [o for o in bpy.context.collection.objects if o.type == 'MESH']
         for o in body:
             o.hide_render = True
+        if stages:
+            info['stages'] = []
+            for name, at, fn in stages:
+                objs = _built_by(lambda: fn(spec, geo))
+                scene.render.filepath = os.path.join(home, '%s.png' % name)
+                bpy.ops.render.render(write_still=True)
+                _drop(objs)
+                info['stages'].append({'name': name, 'at': at})
+                print('  Stage %s ab %.2f' % (name, at))
+        if layers:
+            info['anim'] = []
         for name, frames, period, fn in layers:
             for k in range(frames):
                 objs = _built_by(lambda: fn(spec, geo, k / float(frames)))
@@ -312,8 +348,18 @@ def main():
 
     with open(LOOKS, 'r', encoding='utf-8') as fh:
         specs = json.load(fh)
+    sites = []
+    for spec in specs:
+        if spec['key'] in SITES:
+            site = dict(spec)
+            site.update(key=spec['key'] + '_site', cat='site', props=[],
+                        site=True)
+            sites.append(site)
+    specs = specs + sites
     if only:
-        specs = [s for s in specs if s['key'] in only]
+        # asking for `lumberjack` renders its site too -- they are one asset
+        specs = [s for s in specs
+                 if s['key'] in only or s.get('site') and s['key'][:-5] in only]
 
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = {}

@@ -144,3 +144,75 @@ function separate(u) {
   const nx = u.x + px * 0.6, ny = u.y + py * 0.6;
   if (G.world.passable(Math.floor(nx), Math.floor(ny))) { u.x = nx; u.y = ny; }
 }
+
+// ---------------------------------------------------------------------------
+// Anti-stuck: two failure modes the pathfinder cannot argue its way out of.
+//   * A building went up on top of a standing unit, so its own tile is solid
+//     now and every step it tries is a step into a wall.
+//   * The goal (or the unit) is walled in, so A* keeps failing and the unit
+//     paces on the spot forever.
+// Both end the same way: put the unit on the nearest free tile.
+// ---------------------------------------------------------------------------
+const STALL_REPLAN_T = 3;      // no progress for this long -> force a re-plan
+const STALL_PORT_T = 9;        // still nothing -> move the body
+
+function teleportFree(u, x, y, maxR) {
+  const t = G.world.findFreeTile(x, y, maxR || 10);
+  if (!t) return false;
+  u.x = t.x + 0.5; u.y = t.y + 0.5;
+  u.path = null; u.pathIdx = 0; u.repathT = 0;
+  u.stuck = 0; u.planFail = 0; u.stallT = 0;
+  u.lastPx = u.x; u.lastPy = u.y;
+  return true;
+}
+
+// Where is this unit trying to get to? `approach` keeps u.goal current for
+// every order that uses it (gather, build, repair, attack, work); plain move
+// orders carry their destination on the order itself.
+function orderTarget(u) {
+  const o = u.order;
+  if (o && o.x !== undefined && o.y !== undefined) return { x: o.x, y: o.y };
+  return u.goal || null;
+}
+
+function unstick(u, dt) {
+  if (u.def.ship) return;                     // water is "impassable" for these
+  if (!G.world.passable(Math.floor(u.x), Math.floor(u.y))) {
+    teleportFree(u, u.x, u.y, 12);
+    return;
+  }
+  const o = u.order;
+  // Standing still is the correct behaviour while working or idling -- but an
+  // idle villager on his way to the village square is walking, and a walker
+  // can jam. A crowd pressed against the town centre wall separates exactly
+  // as hard as it walks, so the man in the middle steps forward 0.05 tiles a
+  // tick and is pushed back 0.05, for ever. Without this he never arrives.
+  if (!o || (o.type === 'idle' && !u.path) || u.act) {
+    u.stallT = 0; u.lastPx = u.x; u.lastPy = u.y;
+    return;
+  }
+  if (u.lastPx === undefined) { u.lastPx = u.x; u.lastPy = u.y; }
+  if (U.dist(u.x, u.y, u.lastPx, u.lastPy) > 0.35) {
+    u.lastPx = u.x; u.lastPy = u.y; u.stallT = 0;
+    return;
+  }
+  u.stallT = (u.stallT || 0) + dt;
+  if (u.stallT > STALL_PORT_T) {
+    u.stallT = 0;
+    const g = orderTarget(u);
+    if (!g) { u.order = { type: 'idle' }; u.path = null; return; }
+    const d = U.dist(u.x, u.y, g.x, g.y);
+    if (d <= 12) {
+      // close by and still unreachable: step over whatever is in the way
+      if (!teleportFree(u, g.x, g.y, 8)) { u.order = { type: 'idle' }; u.path = null; }
+    } else {
+      // far away: don't hand out free travel, just move a few tiles along the
+      // line to the goal, which is enough to leave a pocket. Repeats until a
+      // path finally plans.
+      const nx = u.x + (g.x - u.x) / d * 3, ny = u.y + (g.y - u.y) / d * 3;
+      teleportFree(u, nx, ny, 6);
+    }
+  } else if (u.stallT > STALL_REPLAN_T && u.repathT > 0.2) {
+    u.path = null; u.pathIdx = 0; u.repathT = 0;   // plan again right now
+  }
+}

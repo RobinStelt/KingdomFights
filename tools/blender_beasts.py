@@ -32,7 +32,11 @@ if HERE not in sys.path:
 import blender_villager as v
 from blender_villager import tube, ball, patch, _key, render_sheet, KITS
 
+# Die Reittiere gehoeren zu ihren Reitern und bleiben bei den Einheiten; das
+# Wild und das Vieh sind keine Einheiten und haben ihren eigenen Ordner samt
+# eigenem Manifest -- so wie die Baeume in assets/trees/.
 OUT_DIR = os.path.join(os.path.dirname(HERE), 'assets', 'units')
+BEAST_DIR = os.path.join(os.path.dirname(HERE), 'assets', 'beasts')
 
 UP = Vector((0.0, 0.0, 1.0))
 
@@ -65,10 +69,10 @@ SPECIES = {
     # belly helle oder verschattete Unterseite, als Patch auf den Rumpf gelegt
     # hump  wieviel hoeher der Widerrist steht als die Kruppe
     # stance wie hoch der Rumpf ueber dem Boden haengt (1.0 = Normalmass)
-    'sheep': dict(length=1.06, wither=0.80, barrel=(0.28, 0.24), neck=0.16,
-                  coat=(0.70, 0.67, 0.60), skin=(0.24, 0.21, 0.19),
+    'sheep': dict(length=1.06, wither=0.80, barrel=(0.32, 0.27), neck=0.16,
+                  coat=(0.76, 0.73, 0.65), skin=(0.24, 0.21, 0.19),
                   leg=(0.24, 0.21, 0.19), sock=(0.19, 0.17, 0.16),
-                  belly=(0.50, 0.47, 0.40), hump=0.02, stance=0.98,
+                  belly=(0.58, 0.55, 0.48), hump=0.02, stance=0.90,
                   fleece=True, horn=None, tail='stub', ear='lop'),
     # Das Wildschwein traegt seine Masse vorn: hoher Widerrist, abfallende
     # Kruppe, kurze dicke Laeufe und ein tief haengender Rumpf. Dunkel, mit dem
@@ -83,19 +87,19 @@ SPECIES = {
     # Rothirsch: langbeinig, leicht im Rumpf, warm rotbraun mit hellem Spiegel,
     # heller Unterseite, dunkler Halsmahne und dunklen Laeufen.
     'deer':  dict(length=1.66, wither=1.16, barrel=(0.20, 0.14), neck=0.34,
-                  coat=(0.42, 0.34, 0.26), skin=(0.24, 0.19, 0.14),
-                  leg=(0.38, 0.30, 0.23), sock=(0.23, 0.19, 0.15),
+                  coat=(0.52, 0.33, 0.19), skin=(0.24, 0.19, 0.14),
+                  leg=(0.46, 0.29, 0.17), sock=(0.23, 0.19, 0.15),
                   belly=(0.66, 0.60, 0.49), hump=0.05, stance=1.0,
-                  ruff=(0.29, 0.24, 0.19), spiegel=(0.70, 0.65, 0.54),
+                  ruff=(0.35, 0.25, 0.16), spiegel=(0.70, 0.65, 0.54),
                   dorsal=(0.30, 0.24, 0.19),
                   fleece=False, horn='antler', tail='stub', ear='prick'),
     # Ein Hase ist kein verkleinertes Reh: der Hals verschwindet fast im Rumpf,
     # der Koerper ist im Verhaeltnis zur Widerristhoehe doppelt so tief, und die
     # Ohren sind das einzige, was bei 20 px ueberhaupt lesbar bleibt.
-    'hare':  dict(length=0.46, wither=0.26, barrel=(0.62, 0.46), neck=0.05,
-                  coat=(0.42, 0.34, 0.25), skin=(0.24, 0.19, 0.14),
+    'hare':  dict(length=0.55, wither=0.32, barrel=(0.43, 0.33), neck=0.06,
+                  coat=(0.49, 0.36, 0.22), skin=(0.24, 0.19, 0.14),
                   leg=(0.38, 0.31, 0.22), sock=(0.28, 0.23, 0.17),
-                  belly=(0.76, 0.72, 0.63), hump=0.0, stance=1.0,
+                  belly=(0.76, 0.72, 0.63), hump=-0.12, stance=0.92,
                   dorsal=(0.26, 0.21, 0.16), flash=(0.64, 0.61, 0.55),
                   fleece=False, horn=None, tail='scut', ear='hare', paw=True),
     # Ein Brauner: warmes Fell, aber schwarzes Abzeichen an Beinen, Maehne und
@@ -188,6 +192,22 @@ HOP = {
     'bound': [(0.0, 1.0)],
 }
 
+# Der Schritt von Schaf und Hirsch. Kein Trab -- ein weidendes Tier, das ein
+# Stueck weitergeht, setzt Bein vor Bein: der diagonale Vierschlag aus `gait`,
+# ein flacher Koerperhub darueber und der Kopf halb erhoben, weil das Tier im
+# Gehen aeugt und nicht frisst. Der Kopf bleibt unter der Grasepose, sonst
+# marschiert das Schaf wie ein Streitross.
+WALK = {
+    'head': [(0.00, 0.36), (0.28, 0.30), (0.56, 0.40), (0.84, 0.31)],
+    'ear':  [(0.00, 0.10), (0.50, -0.09), (0.99, 0.10)],
+    'ear2': [(0.00, -0.06), (0.37, 0.13), (0.71, -0.10), (0.99, -0.06)],
+    'arc':  [(0.00, 0.04), (0.25, -0.03), (0.50, 0.04), (0.75, -0.03)],
+    'tail': [(0.00, -0.20), (0.50, 0.20), (0.99, -0.18)],
+    'gait': [(0.00, 0.0), (0.99, 0.99)],
+    'move': [(0.0, 1.0)],
+    'body': [(0.00, 0.0), (0.25, 0.016), (0.50, 0.0), (0.75, 0.016)],
+}
+
 BEAST_DEFAULTS = {'head': 0.2, 'ear': 0.0, 'ear2': None, 'tail': 0.0,
                   'gait': 0.0, 'body': 0.0, 'rear': 0.0, 'dead': 0.0,
                   'hop': 0.0, 'bound': 0.0, 'sway': 0.0, 'arc': 0.0,
@@ -207,6 +227,25 @@ def beast_pose(table):
     return pose
 
 
+_DETAIL_MATS = {}
+
+
+def _coat_detail(material, name, fleece=False):
+    """Animal-scale bump. The shared 7 cm bump looked like crumpled foil."""
+    key = (material.name, name, fleece)
+    if key not in _DETAIL_MATS:
+        mat = material.copy()
+        mat.name = 'animal_detail_' + name
+        for node in mat.node_tree.nodes:
+            if node.type == 'BUMP':
+                node.inputs['Distance'].default_value = .012 if fleece else .008
+                node.inputs['Strength'].default_value = .5 if fleece else .26
+            elif fleece and node.type == 'TEX_VORONOI':
+                node.inputs['Scale'].default_value = 52
+        _DETAIL_MATS[key] = mat
+    return _DETAIL_MATS[key]
+
+
 def _beast_mats(sp, name):
     """Every colour here is the tone the sprite should show -- see look()."""
     def C(key):
@@ -221,6 +260,9 @@ def _beast_mats(sp, name):
     m['belly'] = v.bb.tex_mat('bs_belly_%s' % name, 'fleece' if sp['fleece'] else 'fur',
                               C('belly'))
     m['dark'] = v.bb.mat('bs_dark_%s' % name, look((0.09, 0.08, 0.07)), 0.9)
+    m['inner'] = v.bb.mat('bs_inner_%s' % name, look((0.43, 0.31, 0.26)), 1.0)
+    m['eye'] = v.bb.mat('bs_eye_%s' % name, look((0.075, 0.058, 0.037)), .22)
+    m['highlight'] = v.bb.mat('bs_highlight_%s' % name, look((.86, .81, .66)), .3)
     # Geweih und Hauer waren fast weiss und stachen als hellster Punkt des
     # Sprites hervor. Knochen im Freien ist matt und erdig; nur die polierte
     # Spitze darf blitzen -- beim Hauer ist genau das der Sinn der Sache.
@@ -242,7 +284,55 @@ def _beast_mats(sp, name):
     for extra in ('grizzle', 'ruff', 'spiegel', 'dorsal'):
         if sp.get(extra):
             m[extra] = v.bb.tex_mat('bs_%s_%s' % (extra, name), 'fur', C(extra))
+    if name != 'horse':
+        for key in ('coat', 'fleece', 'leg', 'belly', 'grizzle', 'ruff', 'spiegel', 'dorsal'):
+            if key in m:
+                m[key] = _coat_detail(m[key], name+'_'+key,
+                                      key == 'fleece' or (key == 'belly' and sp['fleece']))
     return m
+
+
+def _soft_tube(name, points, radii, material, hint, steps=4, seg=20):
+    """Catmull-Rom sections: curved anatomy without the old angular loft joins.
+
+    Explicit small end rings avoid tube's overlapping start-cap rings. Geometry
+    is baked, so the sprite bounds include precisely what Blender renders.
+    """
+    p = [Vector(x) for x in points]
+    r = [Vector((x, x)) if isinstance(x, (int, float)) else Vector(x) for x in radii]
+    def at(values, i, t):
+        a, b, c, d = [values[max(0, min(len(values)-1, k))]
+                      for k in (i-1, i, i+1, i+2)]
+        return .5 * ((2*b) + (-a+c)*t + (2*a-5*b+4*c-d)*t*t
+                     + (-a+3*b-3*c+d)*t*t*t)
+    pts, rs = [], []
+    for i in range(len(p)-1):
+        for j in range(steps):
+            t = j / steps
+            pts.append(at(p, i, t))
+            rr = at(r, i, t)
+            rs.append((max(.001, rr.x), max(.001, rr.y)))
+    pts.append(p[-1]); rs.append(tuple(r[-1]))
+    return tube(name, pts, rs, material, hint, seg=seg, round0=False, round1=False)
+
+
+def _fleece_locks(obj, fw, lat):
+    # Hampshire/Down-type sheep: dense rounded fleece, clean dark face and
+    # lower legs (National Sheep Association breed photographs). These shallow
+    # overlapping locks break the silhouette without becoming floating balls.
+    # Displace one continuous mesh: separate balls looked like beads glued
+    # onto a fleece and multiplied the sprite-sheet object count by 100.
+    obj.data.update()
+    offsets = []
+    for vert in obj.data.vertices:
+        p = vert.co
+        f, s, z = p.dot(fw), p.dot(lat), p.z
+        wave = (math.sin(f*86 + math.sin(z*61)) * math.sin(s*79-z*31)
+                + .40*math.sin(f*143+s*97+z*81))
+        offsets.append(vert.normal.copy() * (.008*wave))
+    for vert, offset in zip(obj.data.vertices, offsets):
+        vert.co += offset
+    obj.data.update()
 
 
 def build_beast(name, pose, fw, saddle=False):
@@ -263,6 +353,10 @@ def build_beast(name, pose, fw, saddle=False):
                 low = min(low, (o.matrix_world @ Vector(c)).z)
         for o in made:
             o.location = (o.location.x, o.location.y, o.location.z - low)
+        # location assignments invalidate matrix_world until the depsgraph is
+        # evaluated. render_sheet immediately measures matrix_world; without
+        # this update its dead-pose cells clip the antlers in some directions.
+        bpy.context.view_layer.update()
     return seat
 
 
@@ -294,8 +388,16 @@ def _build_beast(name, pose, fw, saddle=False):
            (w * (0.98 + g * 0.05), d * (1.00 + g * 0.16)),
            (w * (0.92 + g * 0.12), d * (0.94 + g * 0.34)),
            (w * (0.64 + g * 0.08), d * (0.66 + g * 0.12))]
-    tube('barrel', barrel, rad, M['fleece'] if sp['fleece'] else M['coat'], lat)
-    if sp.get('belly'):
+    if name == 'horse':
+        tube('barrel', barrel, rad, M['coat'], lat)
+    elif name != 'boar':
+        body = _soft_tube('barrel', [barrel[0]-fw*w*.58] + barrel + [barrel[-1]+fw*w*.55],
+                   [(w*.06, d*.08)] + rad + [(w*.08, d*.10)],
+                   M['fleece'] if sp['fleece'] else M['coat'], lat,
+                   steps=10 if sp['fleece'] else 4, seg=72 if sp['fleece'] else 20)
+        if sp['fleece']:
+            _fleece_locks(body, fw, lat)
+    if sp.get('belly') and name != 'boar':
         # Die Unterseite ist bei jedem dieser Tiere anders getoent als die
         # Flanke -- hell beim Reh und beim Hasen, schmutzig beim Schaf. Ohne
         # diesen Wechsel steht der Rumpf als eine einzige Flaeche ueber den
@@ -303,14 +405,22 @@ def _build_beast(name, pose, fw, saddle=False):
         patch('belly', barrel[1:5], [(r[0] * 0.98, r[1] * 0.98) for r in rad[1:5]],
               M['belly'], lat, -math.pi / 2 - 0.60, -math.pi / 2 + 0.60,
               lift=min(0.008, w * 0.05))
-    if 'dorsal' in M:
+    if 'dorsal' in M and name == 'horse':
         patch('dorsal', barrel[1:5], [(r[0] * 0.99, r[1] * 0.99) for r in rad[1:5]],
               M['dorsal'], lat, math.pi / 2 - 0.78, math.pi / 2 + 0.78,
               lift=min(0.007, w * 0.05))
     if name == 'boar':                              # a bristle ridge along the spine
-        tube('ridge', [rump + UP * d * 0.9, mid1 + UP * d * 1.10,
-                       chest + UP * d * 1.02],
-             [(0.012, 0.030), (0.016, 0.058), (0.014, 0.044)], M['dark'], lat, seg=8)
+        # Wild boar have a nape-to-midback mane, not a clean dark stripe
+        # (Mammal Society, Wild boar). Rearward tufts catch the rim light.
+        for k in range(24):
+            t = k/23
+            base = mid0.lerp(chest, t) + UP*d*(.99 + .10*t)
+            for side in (-1, 1):
+                off = lat*(side*(.019 + .007*math.sin(k*2.1)))
+                tube('bristle', [base+off, base+off-fw*.021+UP*(.024+.021*t),
+                                 base+off-fw*.045+UP*(.032+.034*t)],
+                     [.009, .005, .0006], M['grizzle'] if k % 5 == 0 else M['dorsal'], lat,
+                     seg=5, round0=False, round1=False)
     if name == 'deer':                              # the pale rump patch
         tube('rumppatch', [rump - fw * L * 0.050, rump - fw * L * 0.022],
              [(w * 0.62, d * 0.66), (w * 0.84, d * 0.88)], M['spiegel'], lat,
@@ -331,6 +441,12 @@ def _build_beast(name, pose, fw, saddle=False):
                 body_z + hu * 0.55 + H * (0.30 + reach * 0.90)
                 + H * pose['rear'] * 0.34)
     poll_dn = P(L * (0.24 + reach * 1.05), H * 0.055 + snout * 0.94)
+    if name == 'boar':
+        # A boar's skull projects forwards BELOW the withers. The generic
+        # quadruped poll made a narrow, upright deer-like neck on the boar.
+        # Keep a short muscular nape and a long, low wedge-shaped face.
+        poll_up = P(L*.47, body_z + hu*.32 + H*.065)
+        poll_dn = P(L*.48, H*.055 + snout*.98)
     # Ein Hals ist keine Stange. Beim Grasen woelbt er sich ueber den Kamm nach
     # unten und der Kopf wandert seitlich ueber die Flaeche -- sonst frisst das
     # Tier fuenf Sekunden lang denselben Halm. Beides skaliert mit sp['neck'],
@@ -347,14 +463,23 @@ def _build_beast(name, pose, fw, saddle=False):
              + lat * (H * reach * pose['sway'] * 0.30))
     neck = [chest, crest, poll]
     nr = (w * 0.46, d * 0.56)
-    tube('neck', neck, [(nr[0] * 1.15, nr[1] * 1.25), (nr[0] * 0.90, nr[1] * 0.98),
-                        (nr[0] * 0.66, nr[1] * 0.70)], M['coat'], lat, round0=False)
-    if 'ruff' in M:
+    neck_r = [(nr[0] * 1.15, nr[1] * 1.25), (nr[0] * 0.90, nr[1] * 0.98),
+              (nr[0] * 0.66, nr[1] * 0.70)]
+    if name == 'horse':
+        tube('neck', neck, neck_r, M['coat'], lat, round0=False)
+    elif name != 'boar':
+        _soft_tube('neck', neck, neck_r,
+                   M['fleece'] if sp['fleece'] else M.get('ruff', M['coat']), lat)
+    if 'ruff' in M and name == 'horse':
         # Der Hirsch traegt im Herbst eine dunkle Mahne am Hals. Sie trennt den
         # hellen Rumpf vom Kopf, der sonst als Fortsatz der Flanke liest.
         tube('ruff', [chest + fw * L * 0.02, chest.lerp(poll, 0.42)],
              [(nr[0] * 1.20, nr[1] * 1.32), (nr[0] * 1.00, nr[1] * 1.08)],
              M['ruff'], lat, round0=False, round1=False)
+    # Head attachments share the skull frame, including while grazing.
+    # World-up ears and antlers previously slid across the lowered skull.
+    head_fw = ndir if name != 'horse' else fw
+    head_up = head_fw.cross(lat).normalized() if name != 'horse' else UP
     head_m = M['skin'] if sp['fleece'] else M['coat']
     if name == 'boar':                              # ein langer, flacher Keil
         hr = [(w * 0.48, d * 0.54), (w * 0.30, d * 0.34), (w * 0.15, d * 0.17)]
@@ -362,70 +487,153 @@ def _build_beast(name, pose, fw, saddle=False):
         hr = [(w * 0.44, d * 0.50), (w * 0.40, d * 0.44), (w * 0.26, d * 0.28)]
     else:
         hr = [(w * 0.40, d * 0.46), (w * 0.34, d * 0.40), (w * 0.24, d * 0.26)]
-    tube('head', [poll, poll.lerp(nose, 0.45), nose], hr, head_m, lat, round0=False)
+    if name == 'boar':
+        # Continuous high-density loft: no intersecting neck tube, flat endcap,
+        # or separate cheek ball. Broad shoulder -> muscular nape -> skull ->
+        # nose are one surface with smoothly changing sections (over 8k verts).
+        nape = chest.lerp(poll, .42) + UP*(H*.025*(1-hd))
+        path = [barrel[0]-fw*w*.62] + barrel[:5] + [nape, poll,
+                poll.lerp(nose,.30), poll.lerp(nose,.68), nose,
+                nose+head_fw*.008]
+        sizes = [(w*.04,d*.055)] + rad[:5] + [
+            (w*.78,d*.78), (w*.48,d*.54), (w*.41,d*.43),
+            (w*.27,d*.28), (w*.17,d*.19), (w*.14,d*.16)]
+        _soft_tube('boar_body_neck_skull', path, sizes, M['coat'], lat,
+                   steps=14, seg=64)
+        # Short guard-hair clusters follow the curved nape into the skull;
+        # unlike a dorsal stripe these also break the lit silhouette.
+        for k in range(20):
+            t=k/19
+            center=chest.lerp(poll,t)
+            top=d*(.94*(1-t)+.53*t)
+            for side in (-1,1):
+                base=center+UP*top+lat*(side*.023)
+                tip=base-fw*(.024+.012*math.sin(k*2.4))+UP*(.025+.012*(1-t))
+                _soft_tube('nape_guard_hair',[base,base.lerp(tip,.60),tip],
+                           [.005,.003,.0005],M['dorsal'],lat,steps=3,seg=8)
+    elif name == 'horse':
+        tube('head', [poll, poll.lerp(nose, 0.45), nose], hr, head_m, lat, round0=False)
+    else:
+        _soft_tube('head', [poll-head_fw*snout*.12, poll, poll.lerp(nose, .45), nose],
+                   [(hr[0][0]*.72, hr[0][1]*.72)] + hr, head_m, lat)
+        # The jaw widens behind the muzzle; it is not a straight cone.
+        ball('jaw', poll.lerp(nose, .34)-head_up*d*.12,
+             snout*.29, hr[0][0]*.90, hr[0][1]*.64, head_m, head_fw, lat)
     if name == 'boar':
         # Der Ruessel ist eine helle, flache Scheibe, kein Knopf -- daran
         # erkennt man das Tier von der Seite.
-        ball('rhinarium', nose + fw * 0.010, w * 0.17, d * 0.20, d * 0.19,
-             M['grizzle'], fw, lat)
+        ball('rhinarium', nose + head_fw * 0.010, .016, w*.19, d*.18,
+             M['grizzle'], head_fw, lat, seg=40, rings=24)
+        for side in (-1,1):
+            ball('nostril',nose+head_fw*.026+lat*(side*w*.072)+head_up*.009,
+                 .004,.008,.006,M['dark'],head_fw,lat,seg=24,rings=14)
+            lip=nose-head_fw*snout*.11+lat*(side*w*.20)-head_up*d*.11
+            _soft_tube('mouth_crease',[lip-head_fw*snout*.28,
+                                      lip-head_fw*snout*.12-head_up*.008,lip],
+                       [.002,.0035,.0015],M['skin'],head_up,steps=8,seg=12)
     else:
-        ball('muzzle', nose, w * 0.22, d * 0.24, d * 0.22, M['dark'], fw, lat)
-    eye_r = 0.026 if name == 'hare' else 0.019
+        if name == 'hare':
+            for side in (-1, 1):
+                ball('muzzle_pad', nose-head_fw*.012+lat*(side*.012)-head_up*.005,
+                     .022, .017, .017, M['belly'], head_fw, lat)
+            ball('nose', nose+head_fw*.006, .010, .012, .008, M['dark'], head_fw, lat)
+        else:
+            ball('muzzle', nose, w * 0.22, d * 0.24, d * 0.22, M['dark'], head_fw, lat)
+    eye_r = .019 if name == 'horse' else (.012 if name == 'hare' else .013)
     for s_ in (1, -1):
         # Die beiden Ohren haengen an getrennten Kanaelen. Ein Tier, dessen
         # Loeffel im Gleichschritt wackeln, sieht aufgezogen aus; ein Pferd
         # dreht das eine nach vorn und das andere nach hinten, staendig.
         flick = pose['ear'] if s_ > 0 else pose['ear2']
-        ball('eye', poll + fw * L * 0.055 + lat * (w * 0.36 * s_) + UP * d * 0.12,
-             eye_r, eye_r, eye_r, M['dark'], fw, lat)
-        e0 = poll + lat * (w * 0.36 * s_) + UP * d * 0.30
+        eye = poll + head_fw*snout*.21 + lat*(hr[0][0]*.92*s_) + head_up*d*.17
+        if name == 'horse':
+            ball('eye', poll+fw*L*.055+lat*(w*.36*s_)+UP*d*.12,
+                 eye_r, eye_r, eye_r, M['dark'], fw, lat)
+        else:
+            ball('eye_socket', eye-lat*(eye_r*.24*s_), eye_r*1.5, eye_r*.65,
+                 eye_r*1.25, head_m, head_fw, lat)
+            ball('eye', eye, eye_r, eye_r*.58, eye_r*.85, M['eye'], head_fw, lat)
+        if name == 'hare':
+            # Brown hares: long black-tipped ears and amber-rimmed eyes
+            # (Mammal Society). Small inset eyes replace the old black beads.
+            ball('eye_glint', eye+lat*(eye_r*.55*s_)+head_up*eye_r*.30,
+                 .003, .002, .003, M['highlight'], head_fw, lat)
+        e0 = poll + lat * (w * 0.36 * s_) + head_up * d * 0.30
         if sp['ear'] == 'hare':
             # Lang, aufrecht, leicht nach aussen gestellt und mit schwarzer
             # Spitze -- die Silhouette, an der man das Tier erkennt.
+            ear_up = (head_up*.30 + UP*.70).normalized()
             tip = (e0 + lat * (w * 0.26 * s_)
-                   + UP * (H * 0.78 + flick * 0.06)
-                   - fw * (H * 0.04 + flick * 0.04))
-            tube('ear', [e0, e0.lerp(tip, 0.50), tip],
-                 [(0.010, 0.030), (0.013, 0.052), (0.007, 0.036)],
-                 head_m, fw, seg=8)
-            ball('eartip', tip, 0.008, 0.034, 0.024, M['dark'], fw, lat)
+                   + ear_up * (H * 0.72 + flick * 0.06)
+                   - head_fw * (H * 0.04 + flick * 0.04))
+            _soft_tube('ear', [e0, e0.lerp(tip, .22), e0.lerp(tip, .67), tip],
+                       [(.008, .018), (.010, .025), (.008, .024), (.002, .004)],
+                       head_m, head_fw, seg=12)
+            _soft_tube('ear_inner', [e0.lerp(tip, .18)+head_fw*.009,
+                                    e0.lerp(tip, .64)+head_fw*.009,
+                                    e0.lerp(tip, .89)+head_fw*.005],
+                       [(.003, .011), (.004, .016), (.001, .003)],
+                       M['inner'], head_fw, seg=8)
+            _soft_tube('eartip', [e0.lerp(tip, .82), e0.lerp(tip, .93), tip],
+                       [(.007, .018), (.005, .011), (.002, .004)],
+                       M['dark'], head_fw, seg=10)
         elif sp['ear'] == 'lop':
             tube('ear', [e0, e0 + lat * (w * 0.26 * s_ + flick * 0.05 * s_)
-                         - UP * (d * 0.26 - flick * 0.03)],
-                 [(0.018, 0.032), (0.009, 0.018)], head_m, fw, seg=7)
+                         - head_up * (d * 0.26 - flick * 0.03)],
+                 [(0.018, 0.032), (0.009, 0.018)], head_m, head_fw, seg=7)
+        elif name == 'deer':
+            tip = e0 + lat*(s_*H*.16) + head_up*(H*.10+flick*.07) - head_fw*.035
+            _soft_tube('ear', [e0, e0.lerp(tip, .48), tip],
+                       [(.018, .025), (.030, .047), (.002, .004)], head_m, head_fw, seg=12)
+            _soft_tube('ear_inner', [e0.lerp(tip, .20)+head_fw*.014,
+                                    e0.lerp(tip, .51)+head_fw*.023, tip],
+                       [(.005, .015), (.008, .030), (.001, .002)], M['belly'], head_fw, seg=10)
+        elif name == 'boar':
+            tip=e0-head_fw*(.063+flick*.04)+lat*(s_*.068)+head_up*.115
+            _soft_tube('boar_ear',[e0,e0.lerp(tip,.38),e0.lerp(tip,.74),tip],
+                       [(.012,.024),(.018,.044),(.010,.025),(.001,.002)],
+                       M['coat'],head_fw,steps=10,seg=32)
+            _soft_tube('boar_inner_ear',[e0.lerp(tip,.16)+head_fw*.010,
+                                        e0.lerp(tip,.43)+head_fw*.019,
+                                        e0.lerp(tip,.86)+head_fw*.005],
+                       [(.003,.014),(.006,.029),(.001,.003)],M['inner'],head_fw,steps=8,seg=24)
         else:
             tilt = flick * 0.30
             big = {'boar': 1.35, 'horse': 1.20}.get(name, 1.0)
             tube('ear', [e0, e0 + lat * (w * 0.14 * s_ + tilt * 0.10 * s_)
-                         + UP * (d * 0.42 * big + tilt) - fw * tilt * 0.5],
-                 [(0.020 * big, 0.028 * big), (0.006, 0.010)], head_m, fw, seg=7)
+                         + head_up * (d * 0.42 * big + tilt) - head_fw * tilt * 0.5],
+                 [(0.020 * big, 0.028 * big), (0.006, 0.010)], head_m, head_fw, seg=7)
 
     if sp['horn'] == 'tusk':
         # Die Hauer sassen als drei Pixel unter der Schnauze und verschwanden.
         # Sie kommen aus dem Unterkiefer, biegen nach aussen und oben und sind
         # das hellste am ganzen Tier -- so liest ein Keiler auch bei 26 px.
         for s_ in (1, -1):
-            t0 = nose - fw * snout * 0.22 + lat * (w * 0.26 * s_) - UP * d * 0.14
-            tube('tusk', [t0, t0 + fw * 0.055 + UP * 0.055 + lat * (0.028 * s_),
-                          t0 + fw * 0.030 + UP * 0.125 + lat * (0.030 * s_)],
+            t0 = nose - head_fw * snout * 0.22 + lat * (w * 0.26 * s_) - head_up * d * 0.14
+            _soft_tube('tusk', [t0, t0 + head_fw * 0.055 + head_up * 0.055 + lat * (0.028 * s_),
+                          t0 + head_fw * 0.030 + head_up * 0.125 + lat * (0.030 * s_)],
                  [0.016, 0.012, 0.005], M['ivory'], lat, seg=7)
     elif sp['horn'] == 'antler':
         for s_ in (1, -1):
-            base = poll + lat * (w * 0.26 * s_) + UP * d * 0.34
-            beam = [base, base + UP * 0.18 - fw * 0.07 + lat * (0.07 * s_),
-                    base + UP * 0.34 - fw * 0.17 + lat * (0.14 * s_),
-                    base + UP * 0.46 - fw * 0.14 + lat * (0.17 * s_)]
-            tube('beam', beam, [0.021, 0.015, 0.010, 0.006], M['horn'], lat, seg=7)
-            ball('beamtip', beam[-1], 0.012, 0.012, 0.012, M['horntip'], fw, lat)
+            base = poll + lat * (w * 0.26 * s_) + head_up * d * 0.34
+            # BDS red-deer photographs: swept-back beams, forward brow tines,
+            # branching crown. Curves and tapered tips replace ladder-like rods.
+            beam = [base, base+head_up*.15-head_fw*.08+lat*(.08*s_),
+                    base+head_up*.31-head_fw*.21+lat*(.16*s_),
+                    base+head_up*.46-head_fw*.30+lat*(.20*s_),
+                    base+head_up*.54-head_fw*.26+lat*(.24*s_)]
+            _soft_tube('beam', beam, [.026, .022, .017, .012, .002], M['horn'], lat, seg=10)
             # Augspross, Eissprosse, Mittelspross: nach vorn, nicht zur Seite,
             # sonst steht das Geweih in der Seitenansicht als Gabel quer.
-            for up_, out, ln in ((0.06, 0.02, 0.14), (0.20, 0.06, 0.16),
-                                 (0.33, 0.11, 0.13)):
-                b = base + UP * up_ + lat * (out * s_) - fw * (up_ * 0.35)
-                t = b + fw * ln + UP * (ln * 0.72) + lat * (0.03 * s_)
-                tube('tine', [b, b.lerp(t, 0.55), t],
-                     [0.012, 0.008, 0.004], M['horn'], lat, seg=6)
-                ball('tinetip', t, 0.009, 0.009, 0.009, M['horntip'], fw, lat)
+            for segment, fraction, ln in ((0, .42, .17), (1, .35, .19), (2, .24, .17)):
+                b = beam[segment].lerp(beam[segment+1], fraction)
+                t = b + head_fw * ln + head_up * (ln * 0.72) + lat * (0.03 * s_)
+                _soft_tube('tine', [b, b.lerp(t, .5)-head_up*.012, t],
+                           [.016, .011, .0015], M['horn'], lat, seg=8)
+            for spread in (-1, 1):
+                tip = beam[3] + head_up*(.11+.03*spread) + lat*(.09*s_*spread) + head_fw*.08
+                _soft_tube('crown_tine', [beam[3], beam[3].lerp(tip,.55), tip],
+                           [.013, .008, .001], M['horn'], lat, seg=8)
 
     # --- legs: the diagonal walk --------------------------------------------
     leg_top = body_z - d * 0.55
@@ -474,12 +682,14 @@ def _build_beast(name, pose, fw, saddle=False):
         # Oberschenkel im Fell des Rumpfes, Roehrbein deutlich dunkler: Reh und
         # Pferd tragen dort schwarze Abzeichen, das Schaf nackte Haut unter der
         # Wolle. Der Wertsprung ist es, der die Beine ueberhaupt sichtbar macht.
-        tube('upperleg', [hip, hip.lerp(knee, 0.5), knee],
-             [(r0, r0), (r0 * 0.80, r0 * 0.80), (r0 * 0.48, r0 * 0.48)],
-             M['leg'], lat, round0=False)
-        tube('cannon', [knee, knee.lerp(hoofp, 0.6), hoofp],
-             [(r0 * 0.44, r0 * 0.44), (r0 * 0.34, r0 * 0.34), (r0 * 0.30, r0 * 0.30)],
-             M['sock'], lat, round0=False)
+        upper_r = [(r0,r0),(r0*.80,r0*.80),(r0*.48,r0*.48)]
+        lower_r = [(r0*.44,r0*.44),(r0*.34,r0*.34),(r0*.30,r0*.30)]
+        if name == 'boar':
+            _soft_tube('upperleg',[hip,hip.lerp(knee,.5),knee],upper_r,M['leg'],lat,steps=10,seg=32)
+            _soft_tube('cannon',[knee,knee.lerp(hoofp,.6),hoofp],lower_r,M['sock'],lat,steps=10,seg=28)
+        else:
+            tube('upperleg',[hip,hip.lerp(knee,.5),knee],upper_r,M['leg'],lat,round0=False)
+            tube('cannon',[knee,knee.lerp(hoofp,.6),hoofp],lower_r,M['sock'],lat,round0=False)
         if sp.get('paw'):
             # Vorn eine kurze, geschlossene Pfote, die nach vorn zeigt und
             # sichtbar auf dem Boden aufsteht -- die Kugel davor las sich als
@@ -495,6 +705,17 @@ def _build_beast(name, pose, fw, saddle=False):
             if not front:
                 ball('thigh', hip - fw * L * 0.05 + UP * H * 0.02 + lat * (s * w * 0.30),
                      L * 0.16, w * 0.52, H * 0.20, M['coat'], fw, lat)
+        elif name == 'boar':
+            # Two weight-bearing claws, divided by an actual cleft. A rolled
+            # cylinder at each ankle read as a boot in the detailed render.
+            for toe_side in (-1,1):
+                center=hoofp+lat*(toe_side*r0*.19)
+                _soft_tube('cloven_hoof',
+                           [center-fw*r0*.24,center+fw*r0*.05,center+fw*r0*.42],
+                           [(r0*.14,r0*.24),(r0*.17,r0*.25),(r0*.13,r0*.15)],
+                           M['hoof'],lat,steps=8,seg=24)
+                ball('dewclaw',hoofp-fw*r0*.30+UP*r0*.66+lat*(toe_side*r0*.31),
+                     r0*.12,r0*.10,r0*.16,M['hoof'],fw,lat,seg=16,rings=10)
         else:
             tube('hoof', [hoofp + UP * H * 0.030, hoofp - UP * H * 0.012],
                  [(r0 * 0.36, r0 * 0.36), (r0 * 0.34, r0 * 0.34)], M['hoof'], lat, seg=8)
@@ -729,6 +950,7 @@ def main():
     v.TOOLS.update(sd.WEAPONS)
     v.SOLDIER_HOOKS = (sd._armour, sd._helmet, sd._shield)
     os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(BEAST_DIR, exist_ok=True)
     info = {'beast': {}, 'cavalry': {}}
 
     for name in ('sheep', 'boar', 'deer', 'hare'):
@@ -736,17 +958,35 @@ def main():
             continue
         per = {}
         per_move = [('graze', GRAZE, 10, 5.0), ('dead', DEAD, 1, 1.0)]
+        # Der Hase springt, alle anderen gehen. Das Wildschwein bekommt den
+        # Schritt mit, obwohl es nicht zieht -- es soll fliehen koennen, ohne
+        # dass dafuer erst gerendert werden muss.
         if name == 'hare':
             per_move.insert(1, ('hop', HOP, 12, 0.55))
+        else:
+            per_move.insert(1, ('walk', WALK, 12, 0.90))
         per_move = [m for m in per_move if not moves or m[0] in moves]
         if not per_move:
             continue
         for move, table, frames, period in per_move:
             sheet = 'beast_%s_%s' % (name, move) if move != 'graze' else 'beast_' + name
-            entry = render_sheet(sheet, beast_pose(table), frames, OUT_DIR,
-                                 None, dry,
-                                 builder=lambda p, fw, M, team, kit, n=name:
-                                 build_beast(n, p, fw))
+            # Acht Richtungen wie bei der Kavallerie: seit die Tiere sichtbar
+            # zum Nachbarfeld laufen, war die gespiegelte Seitenansicht zu
+            # wenig -- ein Schaf, das nach hinten oben zieht, lief quer zum
+            # eigenen Koerper. Acht Reihen halbieren den Fehler auf 22,5 Grad.
+            # Wildlife is a small atlas set. Three samples per game pixel keep
+            # antlers and ears readable at the client's 3.2x maximum zoom.
+            # Preserve the shared renderer setting for cavalry and other units.
+            previous_ss = v.SS
+            try:
+                v.SS = 3
+                entry = render_sheet(sheet, beast_pose(table), frames, BEAST_DIR,
+                                     None, dry,
+                                     builder=lambda p, fw, M, team, kit, n=name:
+                                     build_beast(n, p, fw),
+                                     facings=v.FACINGS_8, team=False)
+            finally:
+                v.SS = previous_ss
             entry.update(sheet=sheet, period=period, clock='time')
             per[move] = entry
         info['beast'][name] = per
@@ -778,19 +1018,22 @@ def main():
         info['cavalry'][unit] = per
         print('CAVALRY %s fertig' % unit)
 
-    mpath = os.path.join(OUT_DIR, 'manifest.json')
-    prev = {}
-    if os.path.exists(mpath):
-        with open(mpath, 'r', encoding='utf-8') as fh:
-            prev = json.load(fh)
-    for k, val in info.items():
-        dst = prev.setdefault(k, {})
-        for name, per in val.items():
+    # Zwei Ordner, zwei Manifeste: was neben den Sheets liegt, beschreibt auch
+    # nur die Sheets, die dort liegen.
+    counts = {}
+    for key, out in (('beast', BEAST_DIR), ('cavalry', OUT_DIR)):
+        mpath = os.path.join(out, 'manifest.json')
+        prev = {}
+        if os.path.exists(mpath):
+            with open(mpath, 'r', encoding='utf-8') as fh:
+                prev = json.load(fh)
+        dst = prev.setdefault(key, {})
+        for name, per in info[key].items():
             dst.setdefault(name, {}).update(per)
-    with open(mpath, 'w', encoding='utf-8') as fh:
-        json.dump(prev, fh, indent=1)
-    print('MANIFEST beasts=%d cavalry=%d'
-          % (len(prev.get('beast', {})), len(prev.get('cavalry', {}))))
+        with open(mpath, 'w', encoding='utf-8') as fh:
+            json.dump(prev, fh, indent=1)
+        counts[key] = len(dst)
+    print('MANIFEST beasts=%d cavalry=%d' % (counts['beast'], counts['cavalry']))
 
 
 if __name__ == '__main__':

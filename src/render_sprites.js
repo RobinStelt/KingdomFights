@@ -48,7 +48,9 @@ function buildingImage(key, name) {
 // ---------------------------------------------------------------------------
 // Villager sprite sheets. tools/blender_villager.py models the figure at human
 // size, animates it and renders the whole cycle as one grid: columns are the
-// frames of a stroke, rows are the two facings. A second sheet marks the parts
+// frames of a stroke, rows are the facings -- two for work at a fixed spot, a
+// side view and its mirror, eight for walking, which crosses open ground in
+// every direction and read as a skid at two. A second sheet marks the parts
 // that carry the player colour, so the same figure serves every player.
 // ---------------------------------------------------------------------------
 const UnitSprites = { manifest: null, base: 'assets/units/', img: {},
@@ -81,6 +83,70 @@ function loadUnitSprites(base) {
       UnitSprites.base = base;
     })
     .catch(() => {});
+}
+
+// ---------------------------------------------------------------------------
+// Wild und Vieh. tools/blender_beasts.py schreibt sie nach assets/beasts/ mit
+// eigenem Manifest: ein Schaf ist keine Einheit, es hat keine Teamfarbe und
+// keinen Besitzer, und es gehoert so wenig in den Einheitenordner wie ein Baum.
+// Die Reittiere bleiben drueben bei den Einheiten -- die traegt ein Reiter.
+// ---------------------------------------------------------------------------
+const BeastSprites = { manifest: null, base: 'assets/beasts/', img: {} };
+
+function beastSheetImage(name) {
+  let img = BeastSprites.img[name];
+  if (img === undefined) {
+    if (typeof Image !== 'function') return null;
+    img = new Image();
+    img.src = assetUrl(BeastSprites.base, name);
+    BeastSprites.img[name] = img;
+  }
+  return img;
+}
+
+function loadBeastSprites(base) {
+  base = base || 'assets/beasts/';
+  if (typeof fetch !== 'function' || typeof Image !== 'function') return;
+  fetch(base + 'manifest.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('kein Manifest'))))
+    .then((m) => {
+      BeastSprites.manifest = m;
+      BeastSprites.base = base;
+    })
+    .catch(() => {});
+}
+
+// ---------------------------------------------------------------------------
+// Trees. tools/blender_props.py writes species that have had their tree-pass
+// to assets/trees/ with their own manifest (Section 3b) -- they are not
+// units and do not belong mixed into that sheet folder. Species that have
+// not been through the pass yet still render into assets/units/ and are
+// found there by propCell's UnitSprites fallback below, so an in-progress
+// pass never breaks the species it has not reached yet.
+// ---------------------------------------------------------------------------
+const TreeSprites = { manifest: null, base: 'assets/trees/', img: {} };
+
+function treeSheetImage(name) {
+  let img = TreeSprites.img[name];
+  if (img === undefined) {
+    if (typeof Image !== 'function') return null;
+    img = new Image();
+    img.src = assetUrl(TreeSprites.base, name);
+    TreeSprites.img[name] = img;
+  }
+  return img;
+}
+
+function loadTreeSprites(base) {
+  base = base || 'assets/trees/';
+  if (typeof fetch !== 'function' || typeof Image !== 'function') return;
+  fetch(base + 'manifest.json')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('kein Manifest'))))
+    .then((m) => {
+      TreeSprites.manifest = m;
+      TreeSprites.base = base;
+    })
+    .catch(() => {});      // a clean checkout has no assets/trees/ yet
 }
 
 // The colour mask filled with one player's colour, built once per colour. The
@@ -158,8 +224,18 @@ function soldierCell(u, p, s, dx) {
 // what a horse needs -- seen head-on it is nothing like a flipped side view.
 //
 // Both are the same sum: the rows run anticlockwise from +x in equal steps, so
-// the row is the facing rounded to the nearest step. Eight rows is the cavalry,
-// where a quadrant of error made the horse walk sideways to its own body.
+// the row is the facing rounded to the nearest step. Eight rows is the cavalry
+// and the walking villager, where a quadrant of error made the figure walk
+// sideways to its own body.
+// Dieselbe Rechnung wie facingRow, nur fuer Tiere: die haben eine Richtung
+// erst, seit sie sichtbar zum Nachbarfeld ziehen. Vorher -- und bei allem, was
+// nie gezogen ist -- streut die id die Herde ueber die Reihen.
+function beastRow(n, info) {
+  const rows = Math.max(1, info.rows);
+  if (n.facing === undefined) return n.id % rows;
+  return facingRow(n, info);
+}
+
 function facingRow(u, info) {
   const n = info.facings && info.facings.length;
   if (n === 4 || n === 8) {
@@ -182,29 +258,30 @@ function cellOf(info, base, raw, p, s, row) {
   };
 }
 
-// Sheep, boar and deer. They are resource nodes, not units: they never turn,
-// so the facing is fixed per node and the graze loop runs off the wall clock
-// with the node's own offset, or a whole herd would chew in lockstep.
+// Sheep, boar and deer. They are resource nodes, not units: the graze loop
+// runs off the wall clock with the node's own offset, or a whole herd would
+// chew in lockstep. Ein Tier, das noch nie gezogen ist, hat keine Richtung --
+// dann entscheidet die id, damit eine Herde nicht in Reih und Glied steht.
 function beastCell(n, p, z, kind) {
-  const set = UnitSprites.manifest && UnitSprites.manifest.beast;
+  const set = BeastSprites.manifest && BeastSprites.manifest.beast;
   const per = set && set[kind];
   // Once anything has been taken off it, it has been hunted. `amount` is
   // simulation state the client already has, so no new flag is needed.
   const full = RESOURCE_NODES[n.type] && RESOURCE_NODES[n.type].amount;
   const hunted = full && n.amount < full - 0.01;
-  // A hare that has just changed tile bounds across it rather than going on
-  // cropping grass. The window is one turn of the hop cycle, so the leap plays
-  // out once and hands back to the graze loop.
-  const hopping = !hunted && per && per.hop && G.time < (n.hopUntil || 0);
-  const info = per && ((hunted && per.dead) || (hopping && per.hop) || per.graze);
-  const base = info && sheetImage(info.sheet);
+  // Ein Tier, das gerade seinen Platz wechselt, laeuft oder springt, statt
+  // weiter Gras zu ruppen -- der Hase im Satz, alle anderen im Schritt.
+  const moving = !hunted && G.time < (n.moveUntil || 0);
+  const gaitInfo = moving && per && (per.hop || per.walk);
+  const info = per && ((hunted && per.dead) || gaitInfo || per.graze);
+  const base = info && beastSheetImage(info.sheet);
   if (!base || !base.complete || !base.naturalWidth) return null;
-  // The hop is phased off the moment it started, not off the shared clock, or
-  // the leap would begin part-way through.
-  const raw = hopping
-    ? (G.time - (n.hopUntil - 0.6)) / info.period
+  // Der Gang ist auf den Moment des Losgehens gephast, nicht auf die
+  // gemeinsame Uhr, sonst faengt der Satz mittendrin an.
+  const raw = gaitInfo
+    ? (G.time - n.moveStart) / info.period
     : G.time / info.period + n.id * 0.173;
-  return cellOf(info, base, raw, p, z, n.id % Math.max(1, info.rows));
+  return cellOf(info, base, raw, p, z, beastRow(n, info));
 }
 
 function villagerCell(u, p, s, dx, resting) {
@@ -288,9 +365,11 @@ function outlineSheet(key, color) {
 
 // A frame from an animated layer, or null while it is still loading. Each
 // building gets its own phase offset so a row of mills does not turn in step.
-function animFrame(b, layer) {
+// `key` overrides which sheet the frame comes from -- a building under
+// construction runs the layers of its construction site, not its own.
+function animFrame(b, layer, key) {
   const phase = (G.time / layer.period + (b.id % 7) / 7) % 1;
   const i = Math.floor(phase * layer.frames) % layer.frames;
-  const img = buildingImage(b.type, layer.name + '_' + String(i).padStart(2, '0'));
+  const img = buildingImage(key || b.type, layer.name + '_' + String(i).padStart(2, '0'));
   return img && img.complete && img.naturalWidth ? img : null;
 }

@@ -24,8 +24,35 @@ const PERSON_LAYERS = new Set([
   'archer', 'drill',
 ]);
 
+// A building going up is a different object from the building, not the same
+// object with its top cut off, so it gets its own sprite: the site, with the
+// stages of the build as layers over it. Which stages are drawn comes from
+// build progress, which is why three renders cover the whole build.
+function drawConstructionSite(ctx, b, g) {
+  const key = b.type + '_site';
+  const info = Sprites.manifest && Sprites.manifest[key];
+  const img = info && buildingImage(key);
+  if (!info || !img || !img.complete || !img.naturalWidth) return false;
+  const z = g.z;
+  const w = info.sw * z, h = info.sh * z;
+  const x = g.cx - info.ax * z;
+  const y = g.cy - info.ay * z;
+  ctx.drawImage(img, x, y, w, h);
+  for (const st of info.stages || []) {
+    if (b.buildProgress < st.at) continue;
+    const s = buildingImage(key, st.name);
+    if (s && s.complete && s.naturalWidth) ctx.drawImage(s, x, y, w, h);
+  }
+  for (const layer of info.anim || []) {        // the builders working on it
+    const f = animFrame(b, layer, key);
+    if (f) ctx.drawImage(f, x, y, w, h);
+  }
+  return true;
+}
+
 // The sprite is drawn so its recorded anchor sits on the footprint centre.
 function drawBuildingSprite(ctx, b, g) {
+  if (!b.complete && drawConstructionSite(ctx, b, g)) return true;
   const info = Sprites.manifest && Sprites.manifest[b.type];
   const img = info && buildingImage(b.type);
   if (!info || !img || !img.complete || !img.naturalWidth) return false;
@@ -35,7 +62,8 @@ function drawBuildingSprite(ctx, b, g) {
   const y = g.cy - info.ay * z;
 
   if (!b.complete) {
-    // under construction: only the lower part of the sprite, plus scaffolding
+    // no site rendered for this building yet: the old stand-in, which shows
+    // the lower part of the finished sprite growing out of the ground
     const grow = Math.max(0.12, b.buildProgress);
     ctx.save();
     ctx.beginPath();

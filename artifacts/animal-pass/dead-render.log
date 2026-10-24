@@ -1,0 +1,16 @@
+00:25.860  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_sheep_dead.png'
+00:26.985  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_boar_dead.png'
+00:28.469  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_deer_dead.png'
+00:29.688  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\assets\beasts\beast_hare_dead.png'
+SHEET beast_sheep_dead 37x272 (1 Frames, Zelle 37x34, ohne Team-Pass)
+BEAST sheep fertig
+SHEET beast_boar_dead 42x304 (1 Frames, Zelle 42x38, ohne Team-Pass)
+BEAST boar fertig
+SHEET beast_deer_dead 71x400 (1 Frames, Zelle 71x50, ohne Team-Pass)
+BEAST deer fertig
+SHEET beast_hare_dead 22x160 (1 Frames, Zelle 22x20, ohne Team-Pass)
+BEAST hare fertig
+MANIFEST beasts=4 cavalry=3
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit

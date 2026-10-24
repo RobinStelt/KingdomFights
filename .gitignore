@@ -5,3 +5,6 @@ assets/buildings/
 tools/looks.json
 tools/render_log.txt
 __pycache__/
+# graphify baut den Code-Graphen jederzeit aus dem Quellcode neu auf --
+# graph.json und graph.html sind zusammen ~3 MB generierte Artefakte
+graphify-out/

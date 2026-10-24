@@ -134,7 +134,6 @@ function bindMenu() {
     netLocal(0);
     closeMenu();
     menuEl('endModal').style.display = 'none';
-    menuEl('btn-resign').hidden = true;
     startGame({ size: parseInt(getSize(), 10), players, mySlot: 0 });
   };
 
@@ -187,7 +186,6 @@ function bindMenu() {
     Menu.inLobby = false;
     closeMenu();
     menuEl('endModal').style.display = 'none';
-    menuEl('btn-resign').hidden = false;
     startGame({ seed: msg.seed, size: msg.size, players: msg.players, mySlot: msg.you });
   };
 
@@ -202,25 +200,10 @@ function bindMenu() {
   menuEl('btn-tree').onclick = toggleTreePanel;
   menuEl('storeClose').onclick = () => { menuEl('storePanel').hidden = true; };
   menuEl('treeClose').onclick = () => { menuEl('treePanel').hidden = true; };
-  menuEl('btn-pause').onclick = () => {
-    if (Net.mode === 'net') { G.toast('Online kann nicht pausiert werden', true); return; }
-    G.paused = !G.paused;
-    menuEl('btn-pause').textContent = G.paused ? 'Weiter' : 'Pause';
-  };
-  menuEl('btn-speed').onclick = () => {
-    if (Net.mode === 'net') { G.toast('Das Tempo ist online für alle gleich', true); return; }
-    G.speed = G.speed >= 3 ? 1 : G.speed + 1;
-    menuEl('btn-speed').textContent = `Tempo ${G.speed}x`;
-  };
-  menuEl('btn-resign').onclick = () => {
-    if (Net.mode !== 'net') return;
-    netResign();
-    menuEl('btn-resign').hidden = true;
-  };
-  menuEl('btn-help').onclick = () => { showPane(Menu.mode === 'load' ? 'single' : Menu.mode); openMenu(); };
+  // Pause, Tempo, Speichern, Hilfe und Aufgeben liegen im Menü-Popup
+  // (ui_gamemenu.js); hier bleiben nur die Knoepfe der oberen Leiste.
 
   // ---- savegames ----
-  menuEl('btn-save').onclick = openSaveDialog;
   menuEl('saveCloseBtn').onclick = closeSaveDialog;
   menuEl('saveExportBtn').onclick = downloadSave;
   const fileInput = menuEl('saveFile');

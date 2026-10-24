@@ -35,6 +35,21 @@ function areaClearOfUnits(x, y, w, h) {
   return true;
 }
 
+// A site is not always clear when the tiles turn solid: the player clicks a
+// spot and the crowd standing there does not step aside first, and the AI
+// plans against a spatial hash that is one tick old. Anyone left inside the
+// footprint would be sealed into a wall, so push them out the moment the
+// building appears. Scans G.units rather than the hash -- this runs once per
+// building, and it has to be right even when the hash is stale.
+function evictUnitsFromArea(x, y, w, h) {
+  for (const u of G.units) {
+    if (u.dead) continue;
+    if (u.x < x - 0.05 || u.x > x + w + 0.05) continue;
+    if (u.y < y - 0.05 || u.y > y + h + 0.05) continue;
+    teleportFree(u, u.x, u.y, 10);
+  }
+}
+
 function updateBuildOrder(u, dt) {
   const b = getEntity(u.order.target, 'building');
   if (!b) { u.order = { type: 'idle' }; return; }

@@ -243,6 +243,13 @@ IDLE = {
 }
 
 # action -> keyframes, tool, hands on it, frame count, seconds per loop
+# Which sheets are shot as real world directions instead of a side view and its
+# mirror. Walking is the one movement a villager does across open ground, and
+# two rows meant a man carrying wood up the screen still walked in profile --
+# the same skid the cavalry had before it got eight rows. Working stays at two:
+# a man at a tree stands where the tree is, and the swing reads from the side.
+MOVE_FACINGS = {'walk': FACINGS_8}
+
 MOVES = {
     'chop':   (CHOP, 'axe', 2, 14, 1.05),
     'mine':   (MINE, 'pick', 2, 14, 1.15),
@@ -1102,8 +1109,13 @@ def _bbox(objs):
 
 
 def render_sheet(name, poses, frames, out_dir, kit=None, dry=False, builder=None,
-                 facings=FACINGS_2):
-    """Lay every frame out as a grid and shoot the lot in one pass."""
+                 facings=FACINGS_2, team=True):
+    """Lay every frame out as a grid and shoot the lot in one pass.
+
+    `team` off skips the second, team-mask pass entirely. Only figures carry a
+    player colour -- teamTint() in src/render_sprites.js is reached from
+    drawVillagerSprite and nowhere else -- so for a tree the mask render is a
+    second full render producing a file nothing ever opens."""
     bb.clear_scene()
     bb.setup_world()
     kit = kit or KITS[0]
@@ -1166,6 +1178,14 @@ def render_sheet(name, poses, frames, out_dir, kit=None, dry=False, builder=None
     scene.render.filepath = os.path.join(out_dir, name + '.png')
     bpy.ops.render.render(write_still=True)
 
+    if not team:
+        for o in grid:
+            bpy.data.objects.remove(o, do_unlink=True)
+        print('SHEET %s %dx%d (%d Frames, Zelle %dx%d, ohne Team-Pass)'
+              % (name, sheet_w, sheet_h, frames, cw, ch))
+        return {'cols': frames, 'rows': len(facings), 'cw': cw, 'ch': ch, 'ss': SS,
+                'ax': round(ax, 2), 'ay': round(ay, 2), 'facings': list(facings)}
+
     # The team-colour pass: the coloured pieces glow white, everything else
     # becomes a holdout so it punches a hole instead of being painted over.
     # Without that the sash would show straight through the swinging arm.
@@ -1201,7 +1221,8 @@ def main():
         for action in moves:
             _k, _t, _h, frames, period = MOVES[action]
             sheet = 'villager_a%d_%s' % (age, action)
-            entry = render_sheet(sheet, poser(action), frames, OUT_DIR, KITS[age], dry)
+            entry = render_sheet(sheet, poser(action), frames, OUT_DIR, KITS[age], dry,
+                                 facings=MOVE_FACINGS.get(action, FACINGS_2))
             entry['sheet'] = sheet
             entry['period'] = period
             # Work and walking advance u.anim; standing and sitting do not, so
@@ -1218,8 +1239,13 @@ def main():
         # the old flat layout (villager -> move) is replaced wholesale
         if 'villager' in prev and 'chop' in prev['villager']:
             prev['villager'] = {}
+        # Merge per movement, not per age: rendering a single sheet ("0 walk")
+        # otherwise wrote an age whose only entry was that sheet, and the eight
+        # moves that were not re-rendered vanished from the manifest.
         for k, v in info.items():
-            prev.setdefault(k, {}).update(v)
+            dst = prev.setdefault(k, {})
+            for age, per in v.items():
+                dst.setdefault(age, {}).update(per)
         info = prev
     with open(mpath, 'w', encoding='utf-8') as fh:
         json.dump(info, fh, indent=1)

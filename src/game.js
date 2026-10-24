@@ -91,6 +91,7 @@ function setupMatch(opts) {
   // The resource nodes as the generator left them. A savegame stores only the
   // nodes that differ from this, which is a few hundred instead of thousands.
   G.nodeHome = G.nodes.map((n) => n.y * size + n.x);
+  historyInit(G.players.length);
   G.setup = { size, seed, players: slots.map((s) => ({ name: s.name, ai: s.ai || null })), mySlot: G.humanId };
 }
 
@@ -125,6 +126,10 @@ function startGame(opts) {
     }
     const st = freeNear(2, 2);
     spawnUnit('scout', i, st.x, st.y);
+    // findBuildSpot below tests the site against the spatial hash, which is
+    // only rebuilt inside the tick loop -- without this the starting buildings
+    // are planned against an empty map and land on the villagers and scout.
+    rebuildHash();
 
     // A storehouse from the start: without one, nothing a player builds would
     // be connected, and the first ten minutes would be spent confused.
@@ -162,6 +167,28 @@ function updateFog() {
   }
 }
 
+// Merkt sich, wo das Tier stand, und oeffnet das Bewegungsfenster. Rein
+// visuell: der Renderer zieht es zwischen `moveStart` und `moveUntil` von
+// `fromX/fromY` an den neuen Platz -- der Hase im Bogen, Schaf und Hirsch im
+// Schritt. G.time ist Simulationszeit, die Werte gehen nicht in den
+// Zustands-Hash ein.
+function startHop(n) {
+  n.fromX = n.x + 0.5 + (n.ox || 0);
+  n.fromY = n.y + 0.5 + (n.oy || 0);
+  n.moveStart = G.time;
+  n.moveUntil = G.time + animalStride(n.type);
+}
+
+// Wohin das Tier schaut, gesetzt nachdem es seinen neuen Platz kennt. Die
+// Sprite-Boegen haben acht Reihen, also darf ein Tier nicht quer zu seinem
+// eigenen Weg laufen. Zu kurze Wege lassen die Richtung stehen -- sonst
+// wuerde ein Hase beim Haken auf der Stelle herumwirbeln.
+function faceAlongMove(n) {
+  const dx = n.x + 0.5 + (n.ox || 0) - n.fromX;
+  const dy = n.y + 0.5 + (n.oy || 0) - n.fromY;
+  if (dx * dx + dy * dy > 0.02) n.facing = Math.atan2(dy, dx);
+}
+
 // ---------------------------------------------------------------------------
 function updateAnimals() {
   for (const n of G.nodes) {
@@ -169,18 +196,37 @@ function updateAnimals() {
     const roam = RESOURCE_NODES[n.type] && RESOURCE_NODES[n.type].roam;
     if (!roam) continue;
     if (n.amount < n.maxAmount) continue;   // don't wander off while being harvested
-    if (G.rng() < roam) {
-      const nx = U.clamp(n.x + U.randInt(G.rng, -1, 1), 1, G.world.w - 2);
-      const ny = U.clamp(n.y + U.randInt(G.rng, -1, 1), 1, G.world.h - 2);
-      if (G.world.passable(nx, ny) && G.world.nodeAt[G.world.i(nx, ny)] < 0) {
-        G.world.nodeAt[G.world.i(n.x, n.y)] = -1;
-        n.x = nx; n.y = ny;
-        G.world.nodeAt[G.world.i(nx, ny)] = n.id;
-        // Rein visuell: der Renderer laesst ein Tier, das eine Sprungfolge
-        // besitzt, von hier bis `hopUntil` springen statt zu aesen. G.time ist
-        // Simulationszeit, der Wert geht nicht in den Zustands-Hash ein.
-        n.hopUntil = G.time + 0.6;
-      }
+    if (G.rng() >= roam) continue;
+    // Ein Hase haelt sich nicht an das Feldraster: die meisten Spruenge sind
+    // kleine Haken innerhalb seines Feldes, nur der Rest bringt ihn wirklich
+    // ein Feld weiter. Der Versatz ist Zierde -- Auswahl, Jagd und Wegfindung
+    // rechnen weiter mit n.x/n.y.
+    const fidget = RESOURCE_NODES[n.type].fidget || 0;
+    if (fidget && G.rng() < fidget) {
+      const r = ANIMAL_FIDGET_RANGE;
+      startHop(n);
+      n.ox = U.clamp((n.ox || 0) + (G.rng() * 2 - 1) * r, -r, r);
+      n.oy = U.clamp((n.oy || 0) + (G.rng() * 2 - 1) * r, -r, r);
+      faceAlongMove(n);
+      continue;
+    }
+    const nx = U.clamp(n.x + U.randInt(G.rng, -1, 1), 1, G.world.w - 2);
+    const ny = U.clamp(n.y + U.randInt(G.rng, -1, 1), 1, G.world.h - 2);
+    if (G.world.passable(nx, ny) && G.world.nodeAt[G.world.i(nx, ny)] < 0) {
+      startHop(n);
+      // Nur raeumen, was einem selbst gehoert -- dieselbe Vorsicht wie in
+      // killNode, damit ein Tier nie den Eintrag eines anderen loescht.
+      const from = G.world.i(n.x, n.y);
+      if (G.world.nodeAt[from] === n.id) G.world.nodeAt[from] = -1;
+      n.x = nx; n.y = ny;
+      G.world.nodeAt[G.world.i(nx, ny)] = n.id;
+      // Auch auf dem neuen Feld landet er irgendwo, nicht in der Mitte. Der
+      // Versatz wird dabei neu gewuerfelt statt aufaddiert, sonst schoeben
+      // sich die Haken ueber viele Spruenge zu einem Drift auf.
+      const r = ANIMAL_FIDGET_RANGE;
+      n.ox = (G.rng() * 2 - 1) * r;
+      n.oy = (G.rng() * 2 - 1) * r;
+      faceAlongMove(n);
     }
   }
 }
@@ -205,6 +251,7 @@ function simTick(dt) {
   if (G.animalTimer <= 0) { G.animalTimer = 0.5; updateAnimals(); }
 
   cleanupDead();
+  historyTick();
   checkVictory();
   G.tick++;
 
@@ -229,34 +276,31 @@ function checkVictory() {
     }
   }
   const alive = G.players.filter((p) => !p.defeated);
-  if (alive.length <= 1) {
+  // The match is over for us either when one player is left, or when that
+  // player is not us -- resigning with two bots still fighting each other
+  // otherwise left the human staring at a map they no longer belonged to.
+  const meOut = G.players[G.humanId] && G.players[G.humanId].defeated;
+  if (alive.length <= 1 || meOut) {
     G.gameOver = true;
     G.running = false;
-    showEndScreen(alive.length === 1 && alive[0].id === G.humanId);
+    showEndScreen(!meOut && alive.length === 1 && alive[0].id === G.humanId);
   }
 }
 
 function showEndScreen(won) {
+  historySample();          // one last point, so the curve ends where the match did
   document.getElementById('endTitle').textContent = won ? 'Sieg!' : 'Niederlage';
   document.getElementById('endText').textContent = won
     ? 'Dein Reich hat alle Gegner ausgelöscht.'
     : 'Deine Siedlung wurde dem Erdboden gleichgemacht.';
-  const t = Math.floor(G.time);
-  const cols = G.players.map((p) => `<th style="color:${p.color}">${p.name}</th>`).join('');
-  const row = (label, fn) => `<tr><td>${label}</td>${G.players.map((p) => `<td>${fn(p)}</td>`).join('')}</tr>`;
-  document.getElementById('endStats').innerHTML = `
-    <table class="stats">
-      <tr><th></th>${cols}</tr>
-      ${row('Nahrung', (p) => Math.floor(p.stats.gathered.food))}
-      ${row('Holz', (p) => Math.floor(p.stats.gathered.wood))}
-      ${row('Gold', (p) => Math.floor(p.stats.gathered.gold))}
-      ${row('Stein', (p) => Math.floor(p.stats.gathered.stone))}
-      ${row('Einheiten getötet', (p) => p.stats.killed)}
-      ${row('Gebäude errichtet', (p) => p.stats.built)}
-      ${row('Zeitalter', (p) => AGES[p.age].name)}
-      <tr><td>Spielzeit</td><td colspan="${G.players.length}">${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</td></tr>
-    </table>`;
+  // The whole match as one picture, then the totals underneath it. Both come
+  // from ui_stats.js, so the end screen and the statistics screen can never
+  // disagree about what happened.
+  Stats.hover = -1;
+  document.getElementById('endLegend').innerHTML = statsLegendHtml('score');
+  document.getElementById('endStats').innerHTML = statsSummaryHtml();
   document.getElementById('endModal').style.display = 'flex';
+  statsRenderChart('endChart', 'score', 220);      // needs the box to be laid out
   if (Net.mode === 'net') netLeave();
 }
 
@@ -322,6 +366,7 @@ function frame(now) {
   }
 
   render(rawDt);
+  statsFrame(rawDt);
 
   G.uiTimer -= rawDt;
   if (G.uiTimer <= 0 || G.dirtySelection) {
@@ -355,10 +400,14 @@ function boot() {
   G.onHotkey = uiHotkey;
   loadBuildingSprites();
   loadUnitSprites();
+  loadBeastSprites();
+  loadTreeSprites();
   loadGroundTextures();
   bindInput();
   bindResourceTips();
   bindMenu();
+  bindStats();
+  bindGameMenu();
 
   requestAnimationFrame(frame);
 }

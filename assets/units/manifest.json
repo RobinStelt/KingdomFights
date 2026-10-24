@@ -99,15 +99,21 @@
    },
    "walk": {
     "cols": 16,
-    "rows": 2,
+    "rows": 8,
     "cw": 20,
-    "ch": 34,
+    "ch": 35,
     "ss": 2,
-    "ax": 9.92,
-    "ay": 28.33,
+    "ax": 9.97,
+    "ay": 29.04,
     "facings": [
-     "r",
-     "l"
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
     ],
     "sheet": "villager_a5_walk",
     "period": 0.9,
@@ -245,15 +251,21 @@
    },
    "walk": {
     "cols": 16,
-    "rows": 2,
-    "cw": 20,
-    "ch": 34,
+    "rows": 8,
+    "cw": 21,
+    "ch": 36,
     "ss": 2,
-    "ax": 9.92,
-    "ay": 28.11,
+    "ax": 10.01,
+    "ay": 29.7,
     "facings": [
-     "r",
-     "l"
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
     ],
     "sheet": "villager_a6_walk",
     "period": 0.9,
@@ -391,15 +403,21 @@
    },
    "walk": {
     "cols": 16,
-    "rows": 2,
-    "cw": 20,
-    "ch": 34,
+    "rows": 8,
+    "cw": 21,
+    "ch": 36,
     "ss": 2,
-    "ax": 9.92,
-    "ay": 28.36,
+    "ax": 10.01,
+    "ay": 29.96,
     "facings": [
-     "r",
-     "l"
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
     ],
     "sheet": "villager_a7_walk",
     "period": 0.9,
@@ -439,6 +457,28 @@
    }
   },
   "0": {
+   "walk": {
+    "cols": 16,
+    "rows": 8,
+    "cw": 21,
+    "ch": 35,
+    "ss": 2,
+    "ax": 10.03,
+    "ay": 28.8,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "villager_a0_walk",
+    "period": 0.9,
+    "clock": "anim"
+   },
    "chop": {
     "cols": 14,
     "rows": 2,
@@ -533,22 +573,6 @@
     ],
     "sheet": "villager_a0_build",
     "period": 0.85,
-    "clock": "anim"
-   },
-   "walk": {
-    "cols": 16,
-    "rows": 2,
-    "cw": 20,
-    "ch": 33,
-    "ss": 2,
-    "ax": 9.92,
-    "ay": 27.25,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "villager_a0_walk",
-    "period": 0.9,
     "clock": "anim"
    },
    "stand": {
@@ -683,15 +707,21 @@
    },
    "walk": {
     "cols": 16,
-    "rows": 2,
-    "cw": 20,
-    "ch": 34,
+    "rows": 8,
+    "cw": 21,
+    "ch": 36,
     "ss": 2,
-    "ax": 9.92,
-    "ay": 28.22,
+    "ax": 10.03,
+    "ay": 29.77,
     "facings": [
-     "r",
-     "l"
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
     ],
     "sheet": "villager_a1_walk",
     "period": 0.9,
@@ -829,15 +859,21 @@
    },
    "walk": {
     "cols": 16,
-    "rows": 2,
+    "rows": 8,
     "cw": 20,
-    "ch": 33,
+    "ch": 34,
     "ss": 2,
-    "ax": 9.92,
-    "ay": 26.91,
+    "ax": 9.97,
+    "ay": 28.35,
     "facings": [
-     "r",
-     "l"
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
     ],
     "sheet": "villager_a2_walk",
     "period": 0.9,
@@ -975,15 +1011,21 @@
    },
    "walk": {
     "cols": 16,
-    "rows": 2,
+    "rows": 8,
     "cw": 20,
-    "ch": 34,
+    "ch": 35,
     "ss": 2,
-    "ax": 9.92,
-    "ay": 28.33,
+    "ax": 9.97,
+    "ay": 29.04,
     "facings": [
-     "r",
-     "l"
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
     ],
     "sheet": "villager_a3_walk",
     "period": 0.9,
@@ -1121,15 +1163,21 @@
    },
    "walk": {
     "cols": 16,
-    "rows": 2,
+    "rows": 8,
     "cw": 20,
-    "ch": 33,
+    "ch": 34,
     "ss": 2,
-    "ax": 9.92,
-    "ay": 27.14,
+    "ax": 9.97,
+    "ay": 28.41,
     "facings": [
-     "r",
-     "l"
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
     ],
     "sheet": "villager_a4_walk",
     "period": 0.9,
@@ -1517,160 +1565,6 @@
     ],
     "sheet": "crossbow_stand",
     "period": 3.2,
-    "clock": "time"
-   }
-  }
- },
- "beast": {
-  "sheep": {
-   "graze": {
-    "cols": 10,
-    "rows": 2,
-    "cw": 24,
-    "ch": 24,
-    "ss": 2,
-    "ax": 11.44,
-    "ay": 18.08,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_sheep",
-    "period": 5.0,
-    "clock": "time"
-   },
-   "dead": {
-    "cols": 1,
-    "rows": 2,
-    "cw": 27,
-    "ch": 27,
-    "ss": 2,
-    "ax": 17.49,
-    "ay": 13.69,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_sheep_dead",
-    "period": 1.0,
-    "clock": "time"
-   }
-  },
-  "deer": {
-   "graze": {
-    "cols": 10,
-    "rows": 2,
-    "cw": 39,
-    "ch": 39,
-    "ss": 2,
-    "ax": 19.21,
-    "ay": 29.96,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_deer",
-    "period": 5.0,
-    "clock": "time"
-   },
-   "dead": {
-    "cols": 1,
-    "rows": 2,
-    "cw": 42,
-    "ch": 35,
-    "ss": 2,
-    "ax": 28.58,
-    "ay": 16.66,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_deer_dead",
-    "period": 1.0,
-    "clock": "time"
-   }
-  },
-  "boar": {
-   "graze": {
-    "cols": 10,
-    "rows": 2,
-    "cw": 27,
-    "ch": 27,
-    "ss": 2,
-    "ax": 12.87,
-    "ay": 20.45,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_boar",
-    "period": 5.0,
-    "clock": "time"
-   },
-   "dead": {
-    "cols": 1,
-    "rows": 2,
-    "cw": 31,
-    "ch": 30,
-    "ss": 2,
-    "ax": 19.96,
-    "ay": 15.16,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_boar_dead",
-    "period": 1.0,
-    "clock": "time"
-   }
-  },
-  "hare": {
-   "graze": {
-    "cols": 10,
-    "rows": 2,
-    "cw": 15,
-    "ch": 16,
-    "ss": 2,
-    "ax": 7.47,
-    "ay": 10.71,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_hare",
-    "period": 5.0,
-    "clock": "time"
-   },
-   "hop": {
-    "cols": 12,
-    "rows": 2,
-    "cw": 15,
-    "ch": 18,
-    "ss": 2,
-    "ax": 7.48,
-    "ay": 12.11,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_hare_hop",
-    "period": 0.55,
-    "clock": "time"
-   },
-   "dead": {
-    "cols": 1,
-    "rows": 2,
-    "cw": 17,
-    "ch": 17,
-    "ss": 2,
-    "ax": 9.67,
-    "ay": 8.17,
-    "facings": [
-     "r",
-     "l"
-    ],
-    "sheet": "beast_hare_dead",
-    "period": 1.0,
     "clock": "time"
    }
   }
@@ -2339,11 +2233,11 @@
   "tree": {
    "cols": 5,
    "rows": 2,
-   "cw": 38,
-   "ch": 82,
+   "cw": 45,
+   "ch": 90,
    "ss": 2,
-   "ax": 18.7,
-   "ay": 73.04,
+   "ax": 22.13,
+   "ay": 77.13,
    "facings": [
     "r",
     "l"
@@ -2414,11 +2308,11 @@
   "clay": {
    "cols": 4,
    "rows": 2,
-   "cw": 63,
-   "ch": 48,
+   "cw": 91,
+   "ch": 51,
    "ss": 2,
-   "ax": 31.16,
-   "ay": 30.88,
+   "ax": 45.78,
+   "ay": 25.06,
    "facings": [
     "r",
     "l"
@@ -2429,11 +2323,11 @@
   "sand": {
    "cols": 4,
    "rows": 2,
-   "cw": 64,
-   "ch": 50,
+   "cw": 97,
+   "ch": 53,
    "ss": 2,
-   "ax": 31.62,
-   "ay": 31.73,
+   "ax": 48.0,
+   "ay": 26.6,
    "facings": [
     "r",
     "l"
@@ -2485,6 +2379,141 @@
    ],
    "sheet": "prop_copperore",
    "variants": 4
+  },
+  "oak": {
+   "cols": 5,
+   "rows": 2,
+   "cw": 84,
+   "ch": 74,
+   "ss": 2,
+   "ax": 41.99,
+   "ay": 60.5,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_oak",
+   "variants": 5
+  },
+  "pine": {
+   "cols": 5,
+   "rows": 2,
+   "cw": 39,
+   "ch": 106,
+   "ss": 2,
+   "ax": 19.86,
+   "ay": 96.89,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_pine",
+   "variants": 5
+  },
+  "beech": {
+   "cols": 5,
+   "rows": 2,
+   "cw": 81,
+   "ch": 117,
+   "ss": 2,
+   "ax": 42.44,
+   "ay": 106.12,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_beech",
+   "variants": 5
+  },
+  "poplar": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 42,
+   "ch": 121,
+   "ss": 2,
+   "ax": 21.05,
+   "ay": 112.29,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_poplar",
+   "variants": 4
+  },
+  "willow": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 47,
+   "ch": 69,
+   "ss": 2,
+   "ax": 22.16,
+   "ay": 51.91,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_willow",
+   "variants": 4
+  },
+  "maple": {
+   "cols": 5,
+   "rows": 2,
+   "cw": 62,
+   "ch": 94,
+   "ss": 2,
+   "ax": 29.76,
+   "ay": 82.45,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_maple",
+   "variants": 5
+  },
+  "campfire": {
+   "cols": 6,
+   "rows": 2,
+   "cw": 33,
+   "ch": 35,
+   "ss": 2,
+   "ax": 16.39,
+   "ay": 24.82,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_campfire",
+   "variants": 6
+  },
+  "logbench": {
+   "cols": 4,
+   "rows": 2,
+   "cw": 46,
+   "ch": 31,
+   "ss": 2,
+   "ax": 19.99,
+   "ay": 19.49,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_logbench",
+   "variants": 4
+  },
+  "woodpile": {
+   "cols": 3,
+   "rows": 2,
+   "cw": 31,
+   "ch": 38,
+   "ss": 2,
+   "ax": 14.8,
+   "ay": 19.0,
+   "facings": [
+    "r",
+    "l"
+   ],
+   "sheet": "prop_woodpile",
+   "variants": 3
   }
  }
 }

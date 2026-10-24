@@ -185,15 +185,34 @@ const RESOURCE_NODES = {
   // an genau einer davon vergessen liess. `roam` ist die Chance, ein Feld
   // weiterzuziehen, ausgewertet alle 0,5 s in updateAnimals -- nicht pro Tick.
   // 0 bedeutet standfest (das Wildschwein wartet ab).
-  sheep:     { res: 'meat',      amount: 100,  gather: 0.33, blocks: false, name: 'Schaf',        animal: true, roam: 0.004 },
+  // `gait` sagt, wie der Weg zum Nachbarfeld aussieht: 'walk' laeuft ihn in
+  // `stride` Sekunden gleichmaessig ab, 'hop' setzt in einem Bogen darueber.
+  // Schaf und Hirsch trotten, nur der Hase springt.
+  sheep:     { res: 'meat',      amount: 100,  gather: 0.33, blocks: false, name: 'Schaf',        animal: true, roam: 0.004, gait: 'walk', stride: 2.6 },
   boar:      { res: 'meat',      amount: 420,  gather: 0.41, blocks: false, name: 'Wildschwein',  animal: true, roam: 0 },
-  deer:      { res: 'meat',      amount: 220,  gather: 0.41, blocks: false, name: 'Hirsch',       animal: true, roam: 0.004 },
+  deer:      { res: 'meat',      amount: 220,  gather: 0.41, blocks: false, name: 'Hirsch',       animal: true, roam: 0.004, gait: 'walk', stride: 2.2 },
   // Der Hase: wenig Fleisch, aber schnell gejagt und ueberall zu finden. Bei
-  // 0,25 setzt er im Schnitt alle zwei Sekunden ein Feld weiter -- oft genug,
-  // dass die Sprungfolge das ist, was man von ihm sieht, und selten genug,
-  // dass er nicht ueber die Karte rast.
-  hare:      { res: 'meat',      amount: 45,   gather: 0.36, blocks: false, name: 'Hase',         animal: true, roam: 0.25 },
+  // 0,08 setzt er im Schnitt alle sechs Sekunden an -- er sitzt also meist
+  // still und springt nur ab und zu, statt dauernd herumzuhuepfen. `fidget`
+  // ist der Anteil dieser Spruenge, der nur ein Stueck zur Seite geht statt
+  // aufs Nachbarfeld: ein Hase, der jedes Mal ein ganzes Feld weiterspringt,
+  // wandert in Minuten quer ueber die Karte, und die kleinen Haken sind
+  // ohnehin das, was ihn ausmacht.
+  hare:      { res: 'meat',      amount: 45,   gather: 0.36, blocks: false, name: 'Hase',         animal: true, roam: 0.08, fidget: 0.75, gait: 'hop', stride: 0.6 },
 };
+
+// Fallback-Dauer fuer einen Ortswechsel (Sekunden), falls ein Tier kein
+// `stride` mitbringt, und wie weit ein Hase sich beim Haken aus der Feldmitte
+// entfernen darf (in Feldern). Sim und Renderer teilen sich die Werte -- die
+// Sprungphase in beastCell rechnet gegen genau diese Dauer.
+const ANIMAL_HOP = 0.6;
+const ANIMAL_FIDGET_RANGE = 0.34;
+
+// Wie lange dieses Tier fuer einen Ortswechsel braucht.
+function animalStride(type) {
+  const d = RESOURCE_NODES[type];
+  return (d && d.stride) || ANIMAL_HOP;
+}
 
 // Ist dieser Knotentyp ein Tier? Einzige Quelle fuer die Frage.
 function isAnimalNode(type) {
@@ -215,5 +234,5 @@ const BONUS_KEYS = [
 const PLAYER_COLORS = ['#3b7dd8', '#d64545', '#2fa84f', '#d9a227'];
 
 if (typeof module !== 'undefined') {
-  module.exports = { RESOURCES, RES, RES_BY_TIER, RES_BAR, POP_CLASSES, AGES, PLAYER_COLORS, RESOURCE_NODES, isAnimalNode, BONUS_KEYS };
+  module.exports = { RESOURCES, RES, RES_BY_TIER, RES_BAR, POP_CLASSES, AGES, PLAYER_COLORS, RESOURCE_NODES, isAnimalNode, BONUS_KEYS, ANIMAL_HOP, ANIMAL_FIDGET_RANGE, animalStride };
 }

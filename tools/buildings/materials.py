@@ -163,10 +163,14 @@ def _sh(rgb, f):
 _tex_cache = {}
 
 
-def tex_mat(name, kind, rgb):
+def tex_mat(name, kind, rgb, scale=1.0):
+    """`scale` multiplies every pattern frequency below. A furrow sized right
+    for a 4 m trunk is a barber pole on a twig a tenth as thick -- the caller
+    passes a bigger scale for the small parts so the pattern shrinks with
+    them, instead of one texture size serving every part of a tree."""
     if rgb is None:
         return mat(name, (0.5, 0.5, 0.5))
-    key = (kind, tuple(rgb))
+    key = (kind, tuple(rgb), scale)
     if key in _tex_cache:
         return _tex_cache[key]
     m = bpy.data.materials.new(name)
@@ -273,6 +277,169 @@ def tex_mat(name, kind, rgb):
         mx = _mixrgb(nt, noise.outputs['Fac'], _sh(rgb, 1.12), _sh(rgb, 0.84))
         nt.links.new(mx.outputs['Color'], bsdf.inputs['Base Color'])
         _addbump(nt, bsdf, noise.outputs['Fac'], 0.55)
+        bsdf.inputs['Roughness'].default_value = 0.95
+
+    elif kind == 'barkBirch':
+        # research: silver birch reads by dark lenticel scars scattered over
+        # a near-white peeling ground -- a plain ring pattern reads as tree
+        # rings, so a horizontal band is broken up by a second, scattered
+        # mask before it is allowed to darken anything
+        wave = nt.nodes.new('ShaderNodeTexWave')
+        wave.wave_type = 'BANDS'
+        wave.bands_direction = 'Z'
+        wave.inputs['Scale'].default_value = 30.0 * scale
+        wave.inputs['Distortion'].default_value = 3.2
+        wave.inputs['Detail'].default_value = 2.0
+        nt.links.new(co, wave.inputs['Vector'])
+        band = nt.nodes.new('ShaderNodeMapRange')
+        band.interpolation_type = 'SMOOTHSTEP'
+        band.inputs['From Min'].default_value = 0.60
+        band.inputs['From Max'].default_value = 0.80
+        nt.links.new(wave.outputs['Fac'], band.inputs['Value'])
+        scatter = nt.nodes.new('ShaderNodeTexVoronoi')
+        scatter.inputs['Scale'].default_value = 9.0 * scale
+        scatter.inputs['Randomness'].default_value = 1.0
+        nt.links.new(co, scatter.inputs['Vector'])
+        thresh = nt.nodes.new('ShaderNodeMapRange')
+        thresh.interpolation_type = 'SMOOTHSTEP'
+        thresh.inputs['From Min'].default_value = 0.50
+        thresh.inputs['From Max'].default_value = 0.82
+        nt.links.new(scatter.outputs['Distance'], thresh.inputs['Value'])
+        mask = nt.nodes.new('ShaderNodeMath')
+        mask.operation = 'MULTIPLY'
+        nt.links.new(band.outputs['Result'], mask.inputs[0])
+        nt.links.new(thresh.outputs['Result'], mask.inputs[1])
+        # MixRGB is Color1 at Fac=0, Color2 at Fac=1 -- mask is 1 only at the
+        # sparse dash spots, so the PALE colour has to be Color1 (what the
+        # majority of the trunk shows) or the whole bole reads as the dark
+        # colour with pale speckles, backwards from a birch.
+        mx = _mixrgb(nt, mask.outputs[0], _sh(rgb, 1.08), _sh(rgb, 0.16))
+        nt.links.new(mx.outputs['Color'], bsdf.inputs['Base Color'])
+        _addbump(nt, bsdf, mask.outputs[0], 0.35)
+        bsdf.inputs['Roughness'].default_value = 0.80
+
+    elif kind == 'ridged':
+        # deep vertical furrows -- oak, ash, poplar. A wave that varies across
+        # the trunk's horizontal footprint runs its bands up the height, which
+        # is a furrow, not a ring.
+        wave = nt.nodes.new('ShaderNodeTexWave')
+        wave.wave_type = 'BANDS'
+        wave.bands_direction = 'X'
+        wave.inputs['Scale'].default_value = 16.0 * scale
+        wave.inputs['Distortion'].default_value = 4.0
+        wave.inputs['Detail'].default_value = 3.0
+        nt.links.new(co, wave.inputs['Vector'])
+        mx = _mixrgb(nt, wave.outputs['Fac'], _sh(rgb, 1.12), _sh(rgb, 0.60))
+        nt.links.new(mx.outputs['Color'], bsdf.inputs['Base Color'])
+        _addbump(nt, bsdf, wave.outputs['Fac'], 1.2)
+
+    elif kind == 'scalyBark':
+        # pine's orange plates over a darker ground -- irregular cells, not
+        # the even ring a wave would give.
+        vor = nt.nodes.new('ShaderNodeTexVoronoi')
+        vor.feature = 'F1'
+        vor.inputs['Scale'].default_value = 7.0 * scale
+        vor.inputs['Randomness'].default_value = 0.9
+        nt.links.new(co, vor.inputs['Vector'])
+        mx = _mixrgb(nt, vor.outputs['Distance'], _sh(rgb, 1.22), _sh(rgb, 0.52))
+        nt.links.new(mx.outputs['Color'], bsdf.inputs['Base Color'])
+        _addbump(nt, bsdf, vor.outputs['Distance'], 0.9)
+
+    elif kind == 'smoothBark':
+        # beech: smooth pale grey, never furrowed -- only a faint noise so it
+        # still catches light instead of reading as a painted tube.
+        noise = nt.nodes.new('ShaderNodeTexNoise')
+        noise.inputs['Scale'].default_value = 10.0 * scale
+        noise.inputs['Detail'].default_value = 4.0
+        nt.links.new(co, noise.inputs['Vector'])
+        mx = _mixrgb(nt, noise.outputs['Fac'], _sh(rgb, 1.05), _sh(rgb, 0.90))
+        nt.links.new(mx.outputs['Color'], bsdf.inputs['Base Color'])
+        _addbump(nt, bsdf, noise.outputs['Fac'], 0.18)
+
+    elif kind == 'cutFace':
+        # research: the reference photo of a sawn pine stump (Commons,
+        # "Growth-rings-on-stump-of-pine") settled three things a flat pale
+        # disc gets wrong. The fresh face is warm cream-to-amber, not the
+        # grey-white a "pale cut" instinct paints -- grey is what it weathers
+        # *to* after a couple of years, and grey is also what the bark round it
+        # already is, so a grey face vanishes at tile size. The rings are
+        # eccentric: the pith sits well off centre with the rings crowded on
+        # one side. And there is always a dark bark rim, thinner than you think.
+        #
+        # Unlike every kind above this one uses Generated, not Object, coords:
+        # a cut face is a small disc sitting wherever the log ended up, and
+        # world-space rings would drift across it. Generated is the object's
+        # own bounding box, so the rings stay centred on the disc no matter
+        # where it is or which way it points. On the flat face of a thin disc
+        # the box-thin axis pins to 0 or 1, which puts the radius in a fixed
+        # 0.5..0.707 band -- remapped back to 0..1 below.
+        tc = nt.nodes.new('ShaderNodeTexCoord')
+        sub = nt.nodes.new('ShaderNodeVectorMath')
+        sub.operation = 'SUBTRACT'
+        sub.inputs[1].default_value = (0.56, 0.46, 0.5)   # pith off centre
+        nt.links.new(tc.outputs['Generated'], sub.inputs[0])
+        ln = nt.nodes.new('ShaderNodeVectorMath')
+        ln.operation = 'LENGTH'
+        nt.links.new(sub.outputs['Vector'], ln.inputs[0])
+        rad = nt.nodes.new('ShaderNodeMapRange')
+        rad.inputs['From Min'].default_value = 0.50
+        rad.inputs['From Max'].default_value = 0.72
+        rad.clamp = True
+        nt.links.new(ln.outputs['Value'], rad.inputs['Value'])
+        # a little noise on the radius before it becomes rings: real rings
+        # wander and carry radial checks, perfectly round ones read as a target
+        wob = nt.nodes.new('ShaderNodeTexNoise')
+        wob.inputs['Scale'].default_value = 5.0 * scale
+        wob.inputs['Detail'].default_value = 4.0
+        nt.links.new(tc.outputs['Generated'], wob.inputs['Vector'])
+        wmix = nt.nodes.new('ShaderNodeMath')
+        wmix.operation = 'MULTIPLY_ADD'
+        wmix.inputs[1].default_value = 0.10
+        nt.links.new(wob.outputs['Fac'], wmix.inputs[0])
+        nt.links.new(rad.outputs['Result'], wmix.inputs[2])
+        ring = nt.nodes.new('ShaderNodeMath')
+        ring.operation = 'MULTIPLY'
+        # 9 rings, not the 60 a real trunk has. The first render put 60 on a
+        # face 12 px across, every ring landed well inside a pixel, and the
+        # whole thing averaged out to one flat cream disc. A stump this size
+        # gets a *suggestion* of rings or it gets nothing.
+        ring.inputs[1].default_value = 9.0 * scale
+        nt.links.new(wmix.outputs[0], ring.inputs[0])
+        sine = nt.nodes.new('ShaderNodeMath')
+        sine.operation = 'SINE'
+        nt.links.new(ring.outputs[0], sine.inputs[0])
+        band = nt.nodes.new('ShaderNodeMapRange')
+        band.interpolation_type = 'SMOOTHSTEP'
+        band.inputs['From Min'].default_value = -0.4
+        band.inputs['From Max'].default_value = 0.6
+        nt.links.new(sine.outputs[0], band.inputs['Value'])
+        rings = _mixrgb(nt, band.outputs['Result'], _sh(rgb, 0.58), _sh(rgb, 1.20))
+        # the bark rim -- the outer sixth only, and properly dark, because
+        # that contrast against the pale wood is the whole read at 32 px
+        rim = nt.nodes.new('ShaderNodeMapRange')
+        rim.interpolation_type = 'SMOOTHSTEP'
+        rim.inputs['From Min'].default_value = 0.80
+        rim.inputs['From Max'].default_value = 0.93
+        nt.links.new(rad.outputs['Result'], rim.inputs['Value'])
+        outm = nt.nodes.new('ShaderNodeMixRGB')
+        outm.inputs['Color2'].default_value = _sh(rgb, 0.20) + (1,)
+        nt.links.new(rim.outputs['Result'], outm.inputs['Fac'])
+        nt.links.new(rings.outputs['Color'], outm.inputs['Color1'])
+        nt.links.new(outm.outputs['Color'], bsdf.inputs['Base Color'])
+        _addbump(nt, bsdf, band.outputs['Result'], 0.25)
+        bsdf.inputs['Roughness'].default_value = 0.92
+
+    elif kind == 'leafMottle':
+        # canopy foliage: noise-broken two-tone green with bump, so a single
+        # leaf clump has lit and shaded leaves inside it instead of one flat
+        # fill -- the thing that makes a crown read as leaves, not a sticker.
+        noise = nt.nodes.new('ShaderNodeTexNoise')
+        noise.inputs['Scale'].default_value = 20.0 * scale
+        noise.inputs['Detail'].default_value = 5.0
+        nt.links.new(co, noise.inputs['Vector'])
+        mx = _mixrgb(nt, noise.outputs['Fac'], _sh(rgb, 1.22), _sh(rgb, 0.66))
+        nt.links.new(mx.outputs['Color'], bsdf.inputs['Base Color'])
+        _addbump(nt, bsdf, noise.outputs['Fac'], 0.5)
         bsdf.inputs['Roughness'].default_value = 0.95
 
     else:                                    # plaster and anything unlisted

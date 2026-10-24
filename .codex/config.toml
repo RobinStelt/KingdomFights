@@ -1,0 +1,9 @@
+[mcp_servers.blender]
+command = "uvx"
+args = [
+    "--system-certs",
+    "blender-mcp",
+]
+
+[mcp_servers.blender.env]
+DISABLE_TELEMETRY = "true"

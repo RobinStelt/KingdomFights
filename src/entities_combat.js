@@ -22,6 +22,7 @@ function updateAttack(u, dt) {
     return;
   }
   u.path = null;
+  u.stallT = 0;                    // in range and swinging: not stuck, just still
   const c = entityCenter(t);
   u.facing = Math.atan2(c.y - u.y, c.x - u.x);
   u.cooldown -= dt;

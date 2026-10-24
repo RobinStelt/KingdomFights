@@ -173,6 +173,9 @@ function serializeGame(label) {
       o.srcDef = packDef(pr.srcDef);
       return o;
     }),
+    // The chart is part of the match, not of the session: a savegame that
+    // dropped it would reopen with an empty statistics screen.
+    hist: G.history,
     view: { wx: Cam.wx, wy: Cam.wy, zoom: Cam.zoom },
     groups: Input.groups,
     selection: Array.from(G.selection),
@@ -277,6 +280,10 @@ function applySave(save) {
   rebuildHash();
   updateFog();
 
+  // An older save has no history; it starts recording from where it resumes.
+  if (save.hist && save.hist.p && save.hist.p.length === G.players.length) G.history = save.hist;
+  else historyInit(G.players.length);
+
   // --- presentation -------------------------------------------------------
   Cam.wx = save.view.wx; Cam.wy = save.view.wy; Cam.zoom = save.view.zoom;
   clampCam();
@@ -372,13 +379,7 @@ function restoreSave(save) {
   const el = document.getElementById('endModal');
   if (el) el.style.display = 'none';
   closeMenu();
-  const btn = document.getElementById('btn-resign');
-  if (btn) btn.hidden = true;
-  // the two top-bar buttons that carry state in their label
-  const speedBtn = document.getElementById('btn-speed');
-  if (speedBtn) speedBtn.textContent = `Tempo ${G.speed}x`;
-  const pauseBtn = document.getElementById('btn-pause');
-  if (pauseBtn) pauseBtn.textContent = 'Pause';
+  closeGameMenu();          // its labels describe the match that just ended
   G.toast(`Spielstand geladen — ${saveTimeLabel(save)}`);
   return true;
 }

@@ -1,0 +1,276 @@
+{
+ "beast": {
+  "sheep": {
+   "graze": {
+    "cols": 10,
+    "rows": 8,
+    "cw": 26,
+    "ch": 29,
+    "ss": 2,
+    "ax": 12.92,
+    "ay": 21.09,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_sheep",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 8,
+    "cw": 36,
+    "ch": 33,
+    "ss": 2,
+    "ax": 17.8,
+    "ay": 17.02,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_sheep_dead",
+    "period": 1.0,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 8,
+    "cw": 26,
+    "ch": 27,
+    "ss": 2,
+    "ax": 12.53,
+    "ay": 18.81,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_sheep_walk",
+    "period": 0.9,
+    "clock": "time"
+   }
+  },
+  "deer": {
+   "graze": {
+    "cols": 10,
+    "rows": 8,
+    "cw": 42,
+    "ch": 48,
+    "ss": 2,
+    "ax": 20.96,
+    "ay": 36.88,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_deer",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 8,
+    "cw": 60,
+    "ch": 43,
+    "ss": 2,
+    "ax": 29.65,
+    "ay": 22.1,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_deer_dead",
+    "period": 1.0,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 8,
+    "cw": 42,
+    "ch": 44,
+    "ss": 2,
+    "ax": 20.74,
+    "ay": 34.07,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_deer_walk",
+    "period": 0.9,
+    "clock": "time"
+   }
+  },
+  "boar": {
+   "graze": {
+    "cols": 10,
+    "rows": 8,
+    "cw": 31,
+    "ch": 31,
+    "ss": 2,
+    "ax": 15.24,
+    "ay": 23.02,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_boar",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 8,
+    "cw": 41,
+    "ch": 38,
+    "ss": 2,
+    "ax": 20.32,
+    "ay": 19.37,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_boar_dead",
+    "period": 1.0,
+    "clock": "time"
+   },
+   "walk": {
+    "cols": 12,
+    "rows": 8,
+    "cw": 29,
+    "ch": 30,
+    "ss": 2,
+    "ax": 14.33,
+    "ay": 21.08,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_boar_walk",
+    "period": 0.9,
+    "clock": "time"
+   }
+  },
+  "hare": {
+   "graze": {
+    "cols": 10,
+    "rows": 8,
+    "cw": 15,
+    "ch": 17,
+    "ss": 2,
+    "ax": 7.46,
+    "ay": 11.77,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_hare",
+    "period": 5.0,
+    "clock": "time"
+   },
+   "hop": {
+    "cols": 12,
+    "rows": 8,
+    "cw": 15,
+    "ch": 19,
+    "ss": 2,
+    "ax": 7.46,
+    "ay": 13.29,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_hare_hop",
+    "period": 0.55,
+    "clock": "time"
+   },
+   "dead": {
+    "cols": 1,
+    "rows": 8,
+    "cw": 20,
+    "ch": 19,
+    "ss": 2,
+    "ax": 9.81,
+    "ay": 9.5,
+    "facings": [
+     "e",
+     "se",
+     "s",
+     "sw",
+     "w",
+     "nw",
+     "n",
+     "ne"
+    ],
+    "sheet": "beast_hare_dead",
+    "period": 1.0,
+    "clock": "time"
+   }
+  }
+ }
+}

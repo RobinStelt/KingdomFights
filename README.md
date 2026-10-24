@@ -400,6 +400,29 @@ Feuer aus.** Der Ofen wird dunkel, die Mühlenflügel halten an, der Rauch hört
 auf, der Hammer hört auf zu schlagen — und ein roter Punkt am Dach sagt, dass
 etwas fehlt.
 
+### Der Dorfplatz
+
+Jedes fertige Stadtzentrum bekommt einen **Platz**: ein Lagerfeuer mit Kessel
+am Dreibein, drei Sitzbaumstämme und ein Holzstapel, alle drei in Blender
+modelliert (`build_campfire` und Nachbarn in `tools/blender_props.py`). Das
+Feuersheet ist das einzige Requisiten-Sheet, dessen Spalten keine Varianten
+sind, sondern **sechs Bilder einer Schleife** — der Renderer läuft sie mit neun
+Bildern pro Sekunde ab, damit die Flammen flackern.
+
+Wer nichts zu tun hat, geht dorthin. Vorher schlenderten unbeschäftigte
+Einwohner zwischen zufälligen Gebäuden umher, was eine Siedlung eher wie einen
+Ameisenhaufen aussehen ließ; jetzt setzen sie sich ans Feuer, schauen hinein
+und bleiben sitzen. Der Sitzplatz kommt aus der Einheiten-ID, also behält jeder
+seinen Platz, statt bei jeder Gelegenheit einen neuen zu suchen.
+
+Wo der Platz liegt, ist eine reine Funktion des Weltzustands (`villageSquare`
+in `src/entities_building.js`) — nichts davon steht im Spielstand, jeder Client
+rechnet dasselbe aus, und ein alter Spielstand bekommt seinen Platz geschenkt.
+Gesucht wird die Seite des Stadtzentrums mit dem wenigsten Bewuchs; mitten im
+Wald gibt es zunächst keinen Platz, bis die Bäume fallen. **Bebauen lässt sich
+der Platz nicht** — `canPlace` schließt ihn aus, das Bauvorschau-Gespenst wird
+dort von selbst rot.
+
 ### Wie die Wirtschaft funktioniert
 
 Ein bewusster Hybrid aus beiden Vorbildern:
@@ -472,7 +495,25 @@ Schalter im Lager und im Baum zeigt bei Bedarf den vollen Umfang.
 | `Strg`+`1`–`9` Gruppe speichern, `1`–`9` abrufen (2× = hinspringen) |
 | Pfeiltasten / Bildschirmrand Kamera · Mausrad zoomen · Leertaste zur Auswahl |
 | `P` Pause (nur offline) · `Shift`+`F` Karte aufdecken |
+| `Esc` Menü (Pause, Tempo, Spielstände, Aufgeben) · `F2` Statistiken |
 | `Strg`+`S` schnellspeichern · `Strg`+`L` Schnellspeicher laden |
+
+## Statistiken
+
+Der Mitschnitt (`src/stats_history.js`) schreibt alle fünf Simulationssekunden
+für jeden Spieler acht Werte fort: Punktzahl, Militär, Dorfbewohner,
+Bevölkerung, Gebäude, gesammelte Rohstoffe, getötete und verlorene Einheiten.
+Er läuft auf Simulationszeit, nicht auf Wanduhrzeit — Tempo 3x, Pause und ein
+verstecktes Browser-Tab zeichnen dieselbe Kurve, und in einer Online-Partie
+zeichnet jeder Client dieselbe. Ab 720 Punkten wird jeder zweite verworfen und
+der Abstand verdoppelt, damit eine lange Partie nicht unbegrenzt wächst.
+
+`F2` (oder der Knopf **Statistik**) zeigt das Ganze jederzeit als
+Liniendiagramm mit einer Reiterzeile je Kennzahl; der Mauszeiger im Diagramm
+liest die Werte aller Spieler zu diesem Zeitpunkt ab. Darunter stehen die
+Summen, die keine Kurve brauchen. Derselbe Aufbau bildet den Endbildschirm bei
+Sieg, Niederlage und Aufgabe. Der Mitschnitt liegt im Spielstand, ein
+geladenes Spiel bringt seine Vorgeschichte also mit.
 
 ## Speichern und Laden
 
@@ -611,9 +652,10 @@ Frame-Killer entschärft haben (25 Simulationsminuten fielen von ~200 s auf ~10 
 | `src/commands.js` | Befehlstypen und ihre Ausführung — der einzige Weg, Zustand zu ändern |
 | `src/net.js` | Lockstep-Client: Turn-Gating, Befehlsversand, Zustands-Hash |
 | `src/ai.js` | KI-Gegner |
-| `src/render_*.js` | Isometrischer Renderer, Minimap — nach Zuständigkeit aufgeteilt: `render_core` (Kamera/Projektion), `render_ground`, `render_wildlife`, `render_sprites` (Atlanten/Zell-Lookup), `render_build` (Gebäude-Look-Tabelle), `render_props_*` (Requisiten je Bereich: generic/culture/industry/extraction/farm/harbor/military), `render_scene_buildings`, `render_units`, `render_occlusion`, `render_fx`, `render_scene` (Haupt-Loop), `render_minimap` |
+| `src/render_*.js` | Isometrischer Renderer, Minimap — nach Zuständigkeit aufgeteilt: `render_core` (Kamera/Projektion), `render_ground`, `render_wildlife`, `render_sprites` (Atlanten/Zell-Lookup), `render_build` (Gebäude-Look-Tabelle), `render_props_*` (Requisiten je Bereich: generic/culture/industry/extraction/farm/harbor/military), `render_square` (Dorfplatz: Feuer, Bänke, Holzstapel), `render_scene_buildings`, `render_units`, `render_occlusion`, `render_fx`, `render_scene` (Haupt-Loop), `render_minimap` |
 | `src/input.js` | Maus, Tastatur, Auswahl — erzeugt Befehle, ändert nie Zustand |
-| `src/ui_*.js` | Rohstoffleiste, Auswahlpanel, Befehlskarte — nach Zuständigkeit aufgeteilt: `ui_core` (Zustand, Tooltips, Toasts), `ui_topbar`, `ui_scoreboard`, `ui_selection`, `ui_commands` (Befehlskarte + Warteschlange), `ui_panels` (Lager + Baum) |
+| `src/stats_history.js` | Der Mitschnitt der Partie: Punktzahl, Militär, Dorfbewohner, Gebäude und Rohstoffe alle paar Simulationssekunden je Spieler |
+| `src/ui_*.js` | Rohstoffleiste, Auswahlpanel, Befehlskarte — nach Zuständigkeit aufgeteilt: `ui_core` (Zustand, Tooltips, Toasts), `ui_topbar`, `ui_scoreboard`, `ui_selection`, `ui_commands` (Befehlskarte + Warteschlange), `ui_panels` (Lager + Baum), `ui_stats` (Diagramm + Endbildschirm), `ui_gamemenu` (Menü-Popup) |
 | `src/save.js` | Spielstände: serialisieren, laden, `localStorage`, Datei-Export |
 | `src/menu.js` | Startbildschirm, Online-Lobby, Netzwerkanzeige |
 | `src/game.js` | Spielzustand, Partie-Setup, feste Zeitschleife, Siegbedingung |

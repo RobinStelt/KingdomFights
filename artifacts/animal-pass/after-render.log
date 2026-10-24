@@ -1,0 +1,15 @@
+00:22.125  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\artifacts\animal-pass\after\sheep-study.png'
+00:22.125  image.write      | ERROR OpenImageIO write failed: Could not open file "⾀ꫩǟ\.thumbnails\large\blender_11676_e29a14ad256bc7a6c081da5173ee312a.png.png"
+00:22.672  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\artifacts\animal-pass\after\boar-study.png'
+00:22.672  image.write      | ERROR OpenImageIO write failed: Could not open file "஀븊ǟ\.thumbnails\large\blender_11676_b0b1d39a170a60bfdf6a4a4c00126e0d.png.png"
+00:23.110  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\artifacts\animal-pass\after\deer-study.png'
+00:23.125  image.write      | ERROR OpenImageIO write failed: Could not open file "஀븊ǟ\.thumbnails\large\blender_11676_8e3bb55ed9b1fa31b9e4a7831c579d03.png.png"
+00:23.579  render           | Saved: 'C:\Users\Robin\Documents\Repos\likeaoe\artifacts\animal-pass\after\hare-study.png'
+00:23.594  image.write      | ERROR OpenImageIO write failed: Could not open file "஀븊ǟ\.thumbnails\large\blender_11676_a639e6ca9b8dce03dcf05aad28042741.png.png"
+Info: Saved as "sheep.blend"
+Info: Saved as "boar.blend"
+Info: Saved as "deer.blend"
+Info: Saved as "hare.blend"
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit
